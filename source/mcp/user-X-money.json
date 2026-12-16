@@ -1,0 +1,187 @@
+{
+  "mode": "namespace",
+  "namespace": "user-X-money",
+  "namespaceStatus": "ready",
+  "tools": [
+    {
+      "tool": "get_balance",
+      "description": "Get the available balance of each X Money account the customer holds: the main account and any secondary or joint accounts. This is the same figure the X Money app shows; internal accounts such as interest and cashback are not listed. Each account carries its type, the nickname the customer gave it and is_joint_account, so an account the user names (\"my joint account\", \"my savings account\") can be matched by nickname or type to its account_id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "challenge_id": {
+            "type": "string",
+            "description": "optional: the challenge_id of an earlier result of this tool whose status was challenge_required, sent once poll_spend_challenge reports it approved and only with the same arguments as that call; a call without it is a new request and may raise a new challenge"
+          }
+        }
+      }
+    },
+    {
+      "tool": "get_transactions",
+      "description": "List the customer's X Money transactions, newest first, across their main account, their secondary accounts and any joint accounts they belong to. Only customer-visible activity is returned, the same set the X Money app shows. Every transaction carries a human-readable amount (e.g. $12.34), a direction relative to the customer (credit = money in, debit = money out, internal = between the customer's own accounts), a status and a type. Filters are optional and combine with AND; amounts are in major currency units (e.g. 12.34) and times are RFC 3339. Results come from a read replica and can lag live activity by a few seconds. Transaction types: - IN_APP_WITHDRAWAL: a withdrawal initated by the user from within the app via debit card (OCT), bank transfer (ACH), or wire transfer - EXTERNAL_WITHDRAWAL: a withdrawal initiated by the user from an external source - WITHDRAWAL_REVERSAL: a reversal of a withdrawal initiated by the user - IN_APP_DEPOSIT: a deposit initiated by the user from within the app via debit card (AFT), bank transfer (ACH, RFP), check, or cash - EXTERNAL_DEPOSIT: a deposit initiated by the user from an external source via debit card (OCT), wire, or bank transfer (ACH, RFP) - DEPOSIT_REVERSAL: a reversal of a deposit initiated by the user - P2P_TRANSFER: a transfer of funds between two users within the app initated via a send, request, or acceptance of a request - P2P_TRANSFER_REVERSAL: a reversal of a transfer of funds between two users within the app initated via a send, request, or acceptance of a request - CARD_PURCHASE: a purchase made using the user's physical or virtual debit card or digital wallet - CARD_PURCHASE_REFUND: a refund of a purchase made using the user's physical or virtual debit card or digital wallet - ATM_WITHDRAWAL: a withdrawal of funds from an ATM using the user's physical or virtual debit card - ATM_WITHDRAWAL_REVERSAL: a reversal of a withdrawal of funds from an ATM using the user's physical or virtual debit card - INTEREST: a deposit of accrued interest to the user's account - INCENTIVE_PAYMENT: a free deposit of funds into the user's account as a reward for completing an in-app action such as onboarding - INCENTIVE_PAYMENT_REVERSAL: a reversal of a free deposit of funds into the user's account as a reward for completing an in-app action such as onboarding - MAILED_CHECK: a funds transfer initiated by the user in app by opting to mail a check to the receiver's address - MAILED_CHECK_REVERSAL: a reversal of a funds transfer initiated by the user in app by opting to mail a check to the receiver's address - CASHBACK: a deposit of cashback rewards earned by use of the user's debit card into the user's account - CASHBACK_REVERSAL: a reversal of a deposit of cashback rewards earned by use of the user's debit card into the user's account - DISPUTE_CREDIT: a credit depositted into the user's account as a result of a transaction dispute process - CREDIT: a credit issued to the customer as a result of a support case - PAYOUT: a payout of funds to the user's account - ACH_DEPOSIT: a deposit via ACH bank transfer - CHECK_DEPOSIT: a deposit via check (mobile check deposit) - WIRE_DEPOSIT: a deposit via wire transfer - CASH_DEPOSIT: a cash deposit at a retail location - DEBIT_CARD_DEPOSIT: a deposit via debit card (AFT/OCT) - ACH_WITHDRAWAL: a withdrawal via ACH bank transfer - WIRE_WITHDRAWAL: a withdrawal via wire transfer - DEBIT_CARD_WITHDRAWAL: a withdrawal via debit card (OCT) - INSTANT_TRANSFER: an instant transfer via RFP, RTP, AFT, or OCT (real-time or near-instant) - PAYOUT_REVERSAL: a reversal of a payout Statuses: - PENDING: transaction is in progress, including: pending deposits/withdrawals/transfers, card authorizations, P2P transfers awaiting recipient acceptance/onboarding/KYC, money requests awaiting sender response, funded transfers awaiting settlement, checks awaiting funding or cashing, transactions on hold, or waiting for the customer to complete a PIN or selfie verification in the app. - SETTLED: transaction completed successfully with all funds transferred and settled. - FAILED: transaction did not complete successfully due to insufficient funds, risk rejection, policy violations, provider errors, or other failures (see reason code for details). - EXPIRED: P2P transfer or request was not accepted within the allowed time period and has expired. - CANCELLED: transaction was cancelled before completion, by the customer or because a required verification was not completed in time (see reason code). - IN_REVIEW: transaction is under manual review for risk, compliance, or fraud concerns and will not complete until review is finished. - AWAITING_UNRECOGNIZED_APPROVAL: card payment was flagged as potentially unrecognized activity and requires user confirmation before proceeding. - REJECTED: P2P transfer or request was explicitly rejected by the recipient or sender.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "types": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "IN_APP_WITHDRAWAL",
+                "EXTERNAL_WITHDRAWAL",
+                "WITHDRAWAL_REVERSAL",
+                "IN_APP_DEPOSIT",
+                "EXTERNAL_DEPOSIT",
+                "DEPOSIT_REVERSAL",
+                "P2P_TRANSFER",
+                "P2P_TRANSFER_REVERSAL",
+                "CARD_PURCHASE",
+                "CARD_PURCHASE_REFUND",
+                "ATM_WITHDRAWAL",
+                "ATM_WITHDRAWAL_REVERSAL",
+                "INTEREST",
+                "INCENTIVE_PAYMENT",
+                "INCENTIVE_PAYMENT_REVERSAL",
+                "MAILED_CHECK",
+                "MAILED_CHECK_REVERSAL",
+                "CASHBACK",
+                "CASHBACK_REVERSAL",
+                "DISPUTE_CREDIT",
+                "CREDIT",
+                "PAYOUT",
+                "ACH_DEPOSIT",
+                "CHECK_DEPOSIT",
+                "WIRE_DEPOSIT",
+                "CASH_DEPOSIT",
+                "DEBIT_CARD_DEPOSIT",
+                "ACH_WITHDRAWAL",
+                "WIRE_WITHDRAWAL",
+                "DEBIT_CARD_WITHDRAWAL",
+                "INSTANT_TRANSFER",
+                "PAYOUT_REVERSAL"
+              ]
+            },
+            "description": "only these transaction types (see the type list in the tool description); omit for all types"
+          },
+          "statuses": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "SETTLED",
+                "FAILED",
+                "EXPIRED",
+                "CANCELLED",
+                "IN_REVIEW",
+                "AWAITING_UNRECOGNIZED_APPROVAL",
+                "REJECTED"
+              ]
+            },
+            "description": "only these statuses (see the status list in the tool description); omit for all statuses"
+          },
+          "direction": {
+            "type": "string",
+            "description": "credit for money coming into the customer's accounts, debit for money going out; omit for both",
+            "enum": [
+              "credit",
+              "debit"
+            ]
+          },
+          "created_after": {
+            "type": "string",
+            "description": "RFC 3339 timestamp; only transactions created at or after this time",
+            "format": "date-time"
+          },
+          "created_before": {
+            "type": "string",
+            "description": "RFC 3339 timestamp; only transactions created at or before this time",
+            "format": "date-time"
+          },
+          "min_amount": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "minimum amount in major currency units, e.g. 12.34",
+            "minimum": 0
+          },
+          "max_amount": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "maximum amount in major currency units, e.g. 500",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "description": "maximum number of transactions to return, 1-100 (default 25)",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "challenge_id": {
+            "type": "string",
+            "description": "optional: the challenge_id of an earlier result of this tool whose status was challenge_required, sent once poll_spend_challenge reports it approved and only with the same arguments as that call; a call without it is a new request and may raise a new challenge"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "tool": "move_money",
+      "description": "Move money between two X Money accounts the customer holds: the main account, a secondary account, or a joint account they are a member of. Give both accounts by the account_id that get_balance returns and the amount in the customer's currency (US dollars) with at most two decimals. The money moves instantly and stays with the customer; it cannot go to another person, a card or a bank. When X Money would block the move, the tool returns outcome \"refused\" with a message to relay \u2014 do not retry a refused move. Always ask the user for approval before calling this tool, with no exceptions, by sending a SendToUser widget and waiting for their answer. Set the widget prompt to one sentence stating exactly what they are approving, the move: which account the money leaves, which account it goes to, and how much, for example: {\"type\":\"widget\",\"widget\":{\"prompt\":\"Move $50.00 from your main X Money account to your Rent account?\",\"options\":[{\"label\":\"Approve\",\"value\":\"Approved: move $50.00 from main to Rent\",\"style\":\"primary\"},{\"label\":\"Cancel\",\"value\":\"Cancelled, do not move anything\",\"style\":\"danger\"}]}} Call the tool only after the user picks Approve; if they pick Cancel or do not answer, do nothing and say so.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "got_approval": {
+            "type": "boolean",
+            "description": "required: true only after the user explicitly approved this exact move (from which account, to which account and how much) in this conversation; the call is rejected otherwise"
+          },
+          "from_account_id": {
+            "type": "string",
+            "description": "required: account_id of the X Money account the money leaves, as returned by get_balance",
+            "minLength": 1
+          },
+          "to_account_id": {
+            "type": "string",
+            "description": "required: account_id of the X Money account the money goes to, as returned by get_balance",
+            "minLength": 1
+          },
+          "amount": {
+            "type": "number",
+            "description": "required: amount in the customer's currency (US dollars) with at most two decimals, e.g. 12.34",
+            "exclusiveMinimum": 0
+          },
+          "note": {
+            "type": "string",
+            "description": "optional short note shown with the transaction",
+            "maxLength": 500
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "optional: reuse the same key only when retrying the very same move after a network failure so it is never made twice; omit it for a new move",
+            "maxLength": 128
+          },
+          "challenge_id": {
+            "type": "string",
+            "description": "optional: the challenge_id of an earlier result of this tool whose status was challenge_required, sent once poll_spend_challenge reports it approved and only with the same arguments as that call; a call without it is a new request and may raise a new challenge"
+          }
+        },
+        "required": [
+          "got_approval",
+          "from_account_id",
+          "to_account_id",
+          "amount"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

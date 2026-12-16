@@ -1,0 +1,1037 @@
+{
+  "mode": "namespace",
+  "namespace": "cursor.concierge",
+  "namespaceDescription": "Built in: find places, book things, and check or cancel booked flights: restaurants, tables, flights, hotels and weather.\n\n- ArrangeFlights: Arrange a flights card before showing it.\n- CarRentalDetails: Show one car rental's terms, extras or opening hours as a card.\n- CarRentalSearch: Search car rentals for a trip, before web search.\n- FlightBookings: Read the user's in-chat flight bookings and airline credits, which can't be spent in this chat.\n- FlightCancel: Check a managed flight booking's status or show a live refund quote cancel card.\n- FlightChange: List the ways a flight booked here can change, then show the card whose tap makes the change.\n- FlightDetails: Show the flight option the user picked, priced again, as a card.\n- FlightSearch: Search real flights and fares for a trip, before web search. Run it yourself: no subagent has it.\n- HotelDetails: Show one hotel's rooms and live rates, checked again, as a card.\n- HotelSearch: Search hotels and live prices for a stay, before web search.\n- PlacesCard: Show or curate places from searches, web pages, a browser, or a subagent on this card, not a list.\n- PlacesSearch: Search Google Maps for places/hours; load restaurant-recommendations for food, bar, or cafe picks.\n- SendReservation: Shows a restaurant card: what to look for, a table to approve before booking, or upcoming bookings.",
+  "tools": [
+    {
+      "tool": "ArrangeFlights",
+      "description": "Arrange a flights card from FlightSearch before showing it: write its tabs, 1 to 4, each with a short name and the flights to list in order. The first tab is named \"Recommended\", in the language of your reply: it opens and holds the flights you recommend, best first, the best few when the user stated no limit, and none of its flights goes in another tab. Add another tab only for flights that differ from the first tab's in a way the user would name, like another departure date, a stop or a cabin, and that break no limit the user stated. Flights that differ from the first tab's in no such way go in the first tab or stay off the card. On a two-leg trip, options with the same first flight are that flight's second-flight options and go in one tab, whatever day the second flight departs. It returns a new card id to list in SendToUser cards instead of the original.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "card": {
+            "type": "string",
+            "description": "The card id a FlightSearch result gave."
+          },
+          "tabs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 24,
+                  "description": "The tab's name. Name the first tab \"Recommended\", in the language of your reply. Name each other tab in 1 to 3 words for what sets it apart, like \"Leave Tuesday\". Give each tab its own name."
+                },
+                "flights": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "description": "Offer refs to list in this tab, in the order to show, like \"a1\". The tab shows the first 3 before a \"More flights\" button and, on a card with two or more tabs, its lowest total beside its name, so list the tab's cheapest flight in the first 3."
+                }
+              },
+              "required": [
+                "label",
+                "flights"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "description": "The card's tabs, in the order to show."
+          }
+        },
+        "required": [
+          "card",
+          "tabs"
+        ]
+      }
+    },
+    {
+      "tool": "CarRentalDetails",
+      "description": "Check one car rental, to show as a card or to answer from in text when no card can be shown. For a rate, that's the total for the trip, mileage, cancellation, what's included, the conditions at the counter, and extras like another driver, protection or a child seat; for a rental location, it's the address, opening hours, phone and rating. Call it when the user picks a rental from CarRentalSearch results or asks about it, with that rental's ref; for a rental from an earlier search, also pass that search's card id. Match the rental by the company, model or place the user gives, and if their words fit more than one, ask which. To show it again, call it again for the same rental. A message ending in a <car_rental_detail_request> tag is the user tapping a rental on a card: call this with the tag's rentalRef. When it returns a card id, show the card by listing it in SendToUser cards, and it appears after your text; when it returns none, answer in text as the result says. Quote only the prices and terms this result gives.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rentalRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "The ref (like \"c2\") of the rental the user picked, from CarRentalSearch, the rentalRef of a <car_rental_detail_request> tag, or the id on a \"Car rental ref:\" line."
+          },
+          "card": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "The card id of the CarRentalSearch results the ref is from. Leave it out for the latest results; pass it when the user picks from an earlier search."
+          }
+        },
+        "required": [
+          "rentalRef"
+        ]
+      }
+    },
+    {
+      "tool": "CarRentalSearch",
+      "description": "Search car rentals for a trip: where to pick up, when to pick up and drop off, and the driver's age. Use it for car rental options instead of memory or web search. Search on your best guess: work out \"this weekend\" from today's date, use 10:00 for a time the user didn't give, and say what you assumed. Ask first only when you can't tell where or roughly when, and then ask just for that. The car goes back where it was picked up; one-way rentals aren't in it. Each result is either a rate, with a car and its price, or a rental location, with no car or price, and the result says which. To refresh the results, call it again for the same trip with refresh true. This never books or holds a car. It shows the user nothing: it returns the rentals and says how to answer: by showing a card, with refs like c1 and a card id, or in text when no card can be shown.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "place": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Where to pick up the car, as the user said it: an airport code like SFO, an airport, or a city, neighborhood or address. Add the city to a name that could be in several (\"Union Square, San Francisco\")."
+          },
+          "pickUpAt": {
+            "type": "string",
+            "description": "Local time at the counter, YYYY-MM-DDTHH:MM. Use 10:00 when the user gave no time."
+          },
+          "dropOffAt": {
+            "type": "string",
+            "description": "Local time the car goes back, YYYY-MM-DDTHH:MM, after pick-up. Use the pick-up time of day when the user gave no time."
+          },
+          "driverAge": {
+            "type": "integer",
+            "minimum": 18,
+            "maximum": 99,
+            "description": "The main driver's age at pick-up. Leave the default when the user didn't say."
+          },
+          "radiusKm": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "How far from place to look, in km. Leave it out at an airport to search the area around it, which can include branches off the airport; elsewhere it defaults to 10."
+          },
+          "residenceCountry": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$",
+            "description": "The main driver's country of residence, as a two-letter ISO 3166-1 code like US or GB. Some rates depend on it. Fill it only when the user said where the driver lives or you clearly know it. Never infer it from the pick-up place, the trip or the user's language; leave it out otherwise."
+          },
+          "refresh": {
+            "type": "boolean",
+            "description": "true skips saved results."
+          }
+        },
+        "required": [
+          "place",
+          "pickUpAt",
+          "dropOffAt"
+        ]
+      }
+    },
+    {
+      "tool": "FlightBookings",
+      "description": "Read the owner's flight bookings made through Grok Bot's built-in flight checkout with current status, confirmation codes, e-ticket numbers, formatted flight dates with weekdays, and cancellation or refund details when available. Call this tool whenever the user asks about their flight bookings, confirmation code, ticket number, itinerary, or booking status. On any question about airline credits, including using one, call it with filter \"credits\" first, before asking which airline or searching flights: it lists the credits from flights cancelled here. A flight booked in this chat never uses an airline credit, even on the airline that issued it; the traveler uses a credit by booking directly with that airline. Copy formatted weekdays, dates, confirmation codes, ticket numbers, and amounts verbatim from the result.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "enum": [
+              "active",
+              "all",
+              "credits"
+            ],
+            "description": "Which in-chat flight bookings to list. \"active\" (default) lists booked, pending, cancel-requested, and unconfirmed bookings; \"all\" also includes cancelled, failed, and action-required bookings; \"credits\" lists the airline credits from cancelled bookings, each with its code, traveler, expiry, penalty, and whether it is still unused."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Maximum number of bookings to return (1–20, default 10)."
+          }
+        }
+      }
+    },
+    {
+      "tool": "FlightCancel",
+      "description": "Check the status of a managed flight booked through Grok Bot's built-in flight checkout (with a Grok Bot flight receipt or orderId) or quote cancelling it with the airline. This tool only covers managed bookings made through Grok Bot's built-in flight checkout — if a flight was booked via the browser or directly on an airline or travel site, help the user on the airline's website or with your browser/tools as normal. This tool never cancels a booking on its own: when action is \"cancel\", it fetches a live refund quote from the airline and shows a cancel confirmation card in the chat, then ends your turn. Nothing is cancelled until the user taps Cancel booking on that card. Always use the live refund quote this tool returns — never estimate refunds or quote static fare-rule penalties from earlier search results or receipts. When the user wants to change a managed flight, pick seats, add bags, or cancel a managed booking that cannot be cancelled in chat, use action \"status\" to retrieve the confirmation code and airline manage link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "cancel",
+              "status"
+            ],
+            "description": "Use \"cancel\" (default) to fetch a live refund quote and show the cancel confirmation card. Use \"status\" to check booking status or get the airline manage link without showing a cancel card."
+          },
+          "orderId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The order ID from the receipt or booking list, if known."
+          },
+          "confirmationCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The airline confirmation code (booking reference / PNR), if known."
+          }
+        }
+      }
+    },
+    {
+      "tool": "FlightChange",
+      "description": "Change the flights on a booking made through Grok Bot's built-in flight checkout. It takes two calls. First give the booking's Order ID as FlightBookings lists it, the journeys to take out, and the journeys wanted instead: the result lists each way the change can be made, numbered, with the new flights and what there is to pay or get back. Then, once you know which one the user wants, call again with the Order ID and that option's number: a card goes into the chat with the new flight and the amount to pay or get back, and one tap on it makes the change. Nothing is changed or charged before that tap, and the change posts its own result to the chat. It covers only bookings made here, not ones made on an airline's or travel site.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The booking's Order ID, as FlightBookings prints it."
+          },
+          "remove": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "origin": {
+                  "type": "string",
+                  "description": "Where the journey starts, as a three-letter IATA code."
+                },
+                "destination": {
+                  "type": "string",
+                  "description": "Where the journey ends, as a three-letter IATA code."
+                },
+                "date": {
+                  "type": "string",
+                  "description": "The day it departs, YYYY-MM-DD. Only two journeys on the booking with the same ends need it."
+                }
+              },
+              "required": [
+                "origin",
+                "destination"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "description": "To list options: the journeys on the booking to take out. A journey is one direction of the trip, connections included, from its first airport to its last."
+          },
+          "add": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "origin": {
+                  "type": "string",
+                  "description": "Where the new journey starts, as a three-letter IATA code."
+                },
+                "destination": {
+                  "type": "string",
+                  "description": "Where the new journey ends, as a three-letter IATA code."
+                },
+                "date": {
+                  "type": "string",
+                  "description": "The day it departs, YYYY-MM-DD."
+                },
+                "cabin": {
+                  "type": "string",
+                  "enum": [
+                    "economy",
+                    "premium_economy",
+                    "business",
+                    "first"
+                  ],
+                  "description": "Unset keeps the cabin of the first journey taken out."
+                }
+              },
+              "required": [
+                "origin",
+                "destination",
+                "date"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "description": "To list options: the journeys to put in their place."
+          },
+          "option": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99,
+            "description": "To show the change card: the number of one option from this booking's last list. Leave out remove and add."
+          }
+        },
+        "required": [
+          "orderId"
+        ]
+      }
+    },
+    {
+      "tool": "FlightDetails",
+      "description": "Show the flight option the user picked as a Selected trip card: every flight, the fare rules, the current total for all travelers and how long that price is good, and where it's booked. Call it when the user asks to book or see a flight that matches exactly one option in the latest FlightSearch results, with that option's offer ref as offerRef. If their words fit more than one option, ask which. The card shows no refs, so never match a letter, number or position the user gives to one. This never books: when the user asks to book, from a flight card's Book button or in words, book the flight for them yourself as this result says, calling this first unless that flight's Selected trip card is already the latest card. When they ask to check this flight's price again, call it again for the same option.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "offerRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "The offer ref (like \"a2\") of the one option the user picked, or the offerRef a FlightDetails result gives."
+          },
+          "card": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "The card id of the FlightSearch results the ref is from. Leave it out for the latest results; pass it when the user picks from an earlier search."
+          }
+        },
+        "required": [
+          "offerRef"
+        ]
+      }
+    },
+    {
+      "tool": "FlightSearch",
+      "description": "Search real flights and fares. Use it for flight options, times, or prices instead of memory or web search. Name places as the user did; a city searches all its airports. Leave from where the user said, else their home airport or city in Memory; ask where from only when neither says. Missing the destination or dates you can't work out? Ask just for them, not saying you'll search. Else search now, stating assumed dates; variants only for what the user named or left open. Never set maxStops or airlines from Memory. Don't bring up where fares come from. If the user asks, say truthfully that they come from airline and booking partners, without naming any site or provider. It shows the user nothing; the result says how to answer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "journeys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "origin": {
+                  "type": "string",
+                  "description": "City, metro, or airport; an airport searches only it."
+                },
+                "destination": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD (origin local)."
+                },
+                "departWindow": {
+                  "type": "object",
+                  "properties": {
+                    "earliest": {
+                      "type": "string"
+                    },
+                    "latest": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "arriveWindow": {
+                  "type": "object",
+                  "properties": {
+                    "earliest": {
+                      "type": "string"
+                    },
+                    "latest": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "cabin": {
+                  "type": "string"
+                },
+                "maxStops": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "airlines": {
+                  "type": "object",
+                  "properties": {
+                    "include": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "exclude": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "origin",
+                "destination",
+                "date"
+              ]
+            },
+            "maxItems": 4,
+            "description": "Legs in travel order (round trip = 2). Windows: local HH:MM. Optional leg cabin, maxStops, airlines override trip defaults."
+          },
+          "passengers": {
+            "type": "object",
+            "properties": {
+              "adults": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9
+              },
+              "childAges": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 17
+                },
+                "maxItems": 9,
+                "description": "Seated children's ages; ask if unknown."
+              },
+              "infantsOnLap": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9,
+                "description": "Lap infants under 2."
+              }
+            }
+          },
+          "cabin": {
+            "type": "string",
+            "enum": [
+              "economy",
+              "premium_economy",
+              "business",
+              "first"
+            ]
+          },
+          "maxStops": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "airlines": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "exclude": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "IATA codes."
+          },
+          "fareRules": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "carry_on",
+                "checked_bag",
+                "two_checked_bags",
+                "changeable",
+                "free_change",
+                "refundable",
+                "free_refund"
+              ]
+            },
+            "description": "What every listed fare must include, bags per traveler. Unset, each option is the cheapest fare on its flights."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "best",
+              "cheapest",
+              "fastest"
+            ],
+            "description": "Set only if cost or speed is the main ask."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency the user thinks in, ISO code like \"BRL\". Judge from what they named, prices they wrote and where they live."
+          },
+          "refresh": {
+            "type": "boolean",
+            "description": "true skips saved results."
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "dates"
+                    },
+                    "dates": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "dates"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "stops"
+                    },
+                    "maxStops": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 2
+                        },
+                        {
+                          "type": "string",
+                          "const": "any"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "maxStops"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "airports"
+                    },
+                    "from": {
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "cabin"
+                    },
+                    "cabin": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "cabin"
+                  ]
+                }
+              ]
+            },
+            "description": "Up to 3 extra searches changing one thing: dates (in leg order), stops (\"any\" lifts maxStops), airports (swaps leg 1), or cabin."
+          }
+        },
+        "required": [
+          "journeys"
+        ]
+      }
+    },
+    {
+      "tool": "HotelDetails",
+      "description": "Check one hotel's rooms and live rates, to show as a card or to answer from in text when no card can be shown: each room's beds, what's included, when it's paid, the cancellation terms, and the total for the stay. Call it when the user picks a hotel from HotelSearch results or asks about its rooms, prices or cancellation, with that hotel's ref. It checks the hotel for the dates of the card it's on however old that card is, so never tell the user a card or its button is too old. Match the hotel by the name the user gives, and if their words fit more than one, ask which. A message ending in a <hotel_detail_request> tag is the user tapping a hotel on a card: call this with the tag's hotelRef. This never books: when the user asks to book in any other message, book it for them yourself on the hotel's own site as this result says, calling this first unless that hotel's detail card is already the latest card.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hotelRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "The ref (like \"h2\") of the hotel the user picked, from HotelSearch, or the hotelRef of a <hotel_detail_request> tag."
+          },
+          "card": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "The card id of the HotelSearch results the ref is from. Leave it out for the latest results; when the user picks from an earlier search, pass the card id that search gave you, and leave it out if it gave none."
+          }
+        },
+        "required": [
+          "hotelRef"
+        ]
+      }
+    },
+    {
+      "tool": "HotelSearch",
+      "description": "Search hotels with live prices for a stay: where, check-in and check-out dates, and the guests. Use it for hotel options or prices instead of memory, and before web search; vacation rentals and sites the user names aren't in it. Search on your best guess and say what you assumed. Ask first only when you can't tell where they're going or roughly when, and then ask just for that. This never books or holds a room. It shows the user nothing; the result says how to answer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "place": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Where to stay, as the user said it. Add the city to a name that could be in several (\"Union Square, San Francisco\")."
+          },
+          "checkIn": {
+            "type": "string",
+            "description": "YYYY-MM-DD."
+          },
+          "checkOut": {
+            "type": "string",
+            "description": "YYYY-MM-DD, the day they leave."
+          },
+          "adults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "childAges": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 17
+            },
+            "maxItems": 8,
+            "description": "Each child's age at check-in; ask for any you don't know."
+          },
+          "rooms": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "radiusKm": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "How far from place to look, in km. Defaults to 5; widen it for a whole city or a rural area."
+          },
+          "budget": {
+            "type": "object",
+            "properties": {
+              "maxPerNight": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1000000000000,
+                "description": "For one night of all the rooms together; with several rooms, multiply a per-room budget by rooms."
+              },
+              "maxTotal": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1000000000000,
+                "description": "For the whole stay and every room."
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$",
+                "description": "The budget's currency as an ISO 4217 code, when it isn't the top-level currency."
+              }
+            },
+            "description": "Only a budget the user gave, in whole units of its currency."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The currency the user thinks in, as an ISO 4217 code. Leave it out when you can't tell."
+          },
+          "freeCancellationOnly": {
+            "type": "boolean",
+            "description": "true when the user needs free cancellation."
+          },
+          "refresh": {
+            "type": "boolean",
+            "description": "true skips saved results."
+          }
+        },
+        "required": [
+          "place",
+          "checkIn",
+          "checkOut"
+        ]
+      }
+    },
+    {
+      "tool": "PlacesCard",
+      "description": "Make a places card from places you gathered yourself (from web pages, a browser, a subagent's report, a connector, or what the user told you) or from place ids returned by this turn's places search. Whenever you recommend or list specific places—such as restaurants, cafes, bars, shops, museums, parks, landmarks, gyms, clinics, hotels, venues, or services—show them on a places card instead of item lines or a plain list. A places search's results already come with their own card, so pass { id, note } entries when curating across searches or combining search results with gathered places (preserving their verified photos, ratings, hours, phone, and links). For each gathered place, fill in every verified field your sources give and leave out any field your sources don't give instead of guessing. Shows nothing itself: returns a card id and says how to show the card.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "places": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Place id under a result from this turn's places search; keeps its verified photos, ratings, hours, phone, and links"
+                    },
+                    "note": {
+                      "type": "string",
+                      "description": "Why this place fits, review highlights, or tips, shown when opened (at most 200 chars). Never state or imply Yelp ratings or rankings"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "Place name as your source gives it"
+                    },
+                    "address": {
+                      "type": "string",
+                      "description": "Exact street address only if written verbatim in a source fetched in this conversation; otherwise neighborhood and city (e.g. \"Mission District, San Francisco\")—never pass a street number from memory. Opens directions"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "restaurant",
+                        "cafe",
+                        "bar",
+                        "nightlife",
+                        "dessert",
+                        "shop",
+                        "arts",
+                        "outdoors",
+                        "landmark",
+                        "lodging",
+                        "fitness",
+                        "health",
+                        "service",
+                        "venue",
+                        "transit",
+                        "other"
+                      ],
+                      "description": "Kind of place; picks its icon"
+                    },
+                    "categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Up to 3 short labels under the name, like [\"Neapolitan pizza\"], [\"Modern art museum\"], [\"Boutique hotel\"], or [\"Climbing gym\"]"
+                    },
+                    "price": {
+                      "type": "string",
+                      "enum": [
+                        "free",
+                        "$",
+                        "$$",
+                        "$$$",
+                        "$$$$"
+                      ],
+                      "description": "Price tier, or \"free\" for free-entry places"
+                    },
+                    "phone": {
+                      "type": "string",
+                      "description": "Phone number from your source"
+                    },
+                    "url": {
+                      "type": "string",
+                      "description": "Exact https link to the place's own website or page copied verbatim from fetched pages or your source (not an article about it, never guessed); photos, hours, and details load from this page"
+                    },
+                    "source": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "Site or publication, like \"Eater\", \"Time Out\", \"Atlas Obscura\", or \"Lonely Planet\""
+                        },
+                        "url": {
+                          "type": "string",
+                          "description": "Page that names the place"
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ],
+                      "description": "Where you found the place; its URL helps load the place's website and photos"
+                    },
+                    "note": {
+                      "type": "string",
+                      "description": "Why this place fits, review highlights, or practical tips, shown when opened (at most 200 chars)"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "address",
+                    "type"
+                  ]
+                }
+              ]
+            },
+            "description": "In display order: up to 10 when adding gathered places, or up to 20 when every entry is a search place id; put any others in message text"
+          }
+        },
+        "required": [
+          "places"
+        ]
+      }
+    },
+    {
+      "tool": "PlacesSearch",
+      "description": "Search Google Maps for real places: cafes, bars, bakeries, shops, sights, services, restaurants, or one place by name. Call it whenever the user wants somewhere to go, or a place's address, hours, rating, or price, instead of answering from memory. For restaurant, bar, cafe, bakery, or dessert recommendations (where to eat or drink, dinner, cocktails, wine bars, coffee shops, bakeries), load the `restaurant-recommendations` skill first—it pairs PlacesSearch with editorial taste curation and booking help for sit-down spots; call PlacesSearch directly for non-food/drink places or one place's address, hours, rating, or price. For places near the user, pass latitude and longitude only when you know where they are; otherwise name the area in query, or leave it out and results may lean toward the user's general area. It shows the user nothing: it returns each place's details and a card id. Show the card, by listing its id in SendToUser cards, when the places answer the question; it appears after your text. When a place only comes up in passing, name it in a sentence and show no card. A card you showed stays in the conversation, so answer follow-ups about those places from that result and refer the user to the card above. To narrow or widen the search, call it again and show only the card that answers the question.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "A short search phrase: the kind of place and the area (\"museums in Kyoto\", \"gyms near me\", \"hardware store in Brooklyn\", \"ramen in Shibuya\"), or one place's name and city."
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "query without the area: only the kind of place (\"museums\" for \"museums in Kyoto\", \"gyms\" for \"gyms near me\", \"tacos\" for \"tacos in the Mission\"), or the place's name when the user asks about one place. Always pass it; the user can search for it again wherever they move the map."
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Only when you know where the user is right now; pass longitude with it."
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Pass with latitude."
+          },
+          "openNow": {
+            "type": "boolean",
+            "description": "true only when the user wants places that are open right now (\"pharmacy open now\", \"coffee open now\"). Never when they ask whether one named place is open: the search filters out places listed as closed, so a closed one would look missing. A result can still come back labeled closed."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "tool": "SendReservation",
+      "description": "Send the user a restaurant card: brief, what you are about to look for; review, a table to confirm before booking; or booked, a card for each booked table. Use review or booked only when the booking's own tool shows none. Other fields work as in SendToUser.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "One sentence before booked or brief; never with review"
+          },
+          "review": {
+            "type": "object",
+            "properties": {
+              "restaurant": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "description": "The restaurant's local date, YYYY-MM-DD"
+              },
+              "time": {
+                "type": "string",
+                "description": "The restaurant's local time, 24-hour HH:MM"
+              },
+              "partySize": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string",
+                "description": "Where the party would sit, when the restaurant names it"
+              },
+              "note": {
+                "type": "string"
+              },
+              "guest": {
+                "type": "object",
+                "properties": {
+                  "firstName": {
+                    "type": "string"
+                  },
+                  "lastName": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "string"
+                      },
+                      "country": {
+                        "type": "string",
+                        "description": "The phone's two-letter country, like US, not +1"
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "country"
+                    ]
+                  }
+                },
+                "required": [
+                  "firstName",
+                  "lastName",
+                  "email",
+                  "phone"
+                ],
+                "description": "Who the table is for, as the user gave it: shown on the card for them to approve"
+              }
+            },
+            "required": [
+              "restaurant",
+              "date",
+              "time",
+              "partySize"
+            ],
+            "description": "The table to confirm, sent alone, as a card with Reserve and Cancel buttons. Sending it ends your turn; the user's tap arrives as the next message"
+          },
+          "booked": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "restaurant": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string",
+                  "description": "The restaurant's local date, YYYY-MM-DD"
+                },
+                "time": {
+                  "type": "string",
+                  "description": "The restaurant's local time, 24-hour HH:MM"
+                },
+                "partySize": {
+                  "type": "integer"
+                },
+                "confirmationNumber": {
+                  "type": "string"
+                },
+                "table": {
+                  "type": "string",
+                  "description": "Where the party sits, when the booking names it"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "restaurant",
+                "date",
+                "time",
+                "partySize"
+              ]
+            },
+            "description": "Booked tables, soonest first, up to 10. List a table you booked only after the booking's result or its page after submitting states it is confirmed, booked or reserved, not only held or pending. When the user asks what reservations they have, list in one call the upcoming confirmed ones their email, calendar or reservation accounts show; mention cancelled, pending or past ones in text, not here. confirmationNumber is the booking's own code; leave it out when there is none"
+          },
+          "brief": {
+            "type": "object",
+            "properties": {
+              "where": {
+                "type": "string",
+                "description": "The area, neighborhood or restaurant the user said or clearly implied"
+              },
+              "when": {
+                "type": "string",
+                "description": "The day and time the user said or clearly implied, like Friday around 7:30"
+              },
+              "partySize": {
+                "type": "integer",
+                "description": "How many people, from 1 to 99"
+              },
+              "vibe": {
+                "type": "string",
+                "description": "Cuisine, mood or occasion, in a few words"
+              }
+            },
+            "description": "What you are about to look for, sent with content before any search. At least two fields, each only what the user said or clearly implied; leave the rest out. Your turn goes on after it"
+          },
+          "reply_to": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "end_turn": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "tool": "WeatherForecast",
+      "description": "Get a place's current conditions and forecast, up to 10 days ahead. Call it for any weather question instead of guessing. It shows the user nothing: it returns a summary and a card id. List the id in SendToUser cards only when the user asked about the weather; when the weather only informs something broader (a plan, a trip, what to wear), mention what matters in a sentence and show no card. A card you showed stays in the conversation, so answer follow-ups about those forecasts from that result and refer the user to the card above. Call it again when the user asks about another place, a day that result doesn't cover, or conditions now after time has passed, since a result's current conditions don't update. One place per call; show only the cards that answer the question.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "City or place, plus state or country if ambiguous. Omit for the user's location."
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Only for weather where the user is; pass longitude with it."
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Pass with latitude."
+          },
+          "focus": {
+            "type": "string",
+            "enum": [
+              "none",
+              "precipitation",
+              "snowfall"
+            ],
+            "description": "\"precipitation\" or \"snowfall\" for rain or snow questions."
+          },
+          "specific_date": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "\"now\" for current conditions only; \"tonight\" for the place's hours until sunrise; \"today\", \"tomorrow\", a weekday or YYYY-MM-DD for one day with hours. Omit for several days, such as this week, the weekend or the next few days."
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "celsius",
+              "fahrenheit"
+            ],
+            "description": "\"auto\" is the place's local unit; set one only if the user names it."
+          }
+        }
+      }
+    }
+  ]
+}

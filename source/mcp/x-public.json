@@ -1,0 +1,1742 @@
+{
+  "mode": "namespace",
+  "namespace": "x",
+  "namespaceStatus": "ready",
+  "tools": [
+    {
+      "tool": "get_posts_by_id",
+      "description": "Retrieves details of a specific Post by its ID. Each returned post includes a `url` deeplinking to it on x.com. Requires one post id in id. For several ids, use get_posts_by_ids.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expansions": {
+            "description": "A comma separated list of fields to expand.",
+            "items": {
+              "enum": [
+                "article.cover_media",
+                "article.media_entities",
+                "attachments.media_keys",
+                "attachments.media_source_tweet",
+                "attachments.poll_ids",
+                "author_id",
+                "edit_history_post_ids",
+                "entities.mentions.username",
+                "geo.place_id",
+                "in_reply_to_user_id",
+                "referenced_posts",
+                "username"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "media.fields": {
+            "description": "A comma separated list of Media fields to display.",
+            "items": {
+              "enum": [
+                "alt_text",
+                "duration_ms",
+                "height",
+                "media_key",
+                "non_public_metrics",
+                "organic_metrics",
+                "preview_image_url",
+                "promoted_metrics",
+                "public_metrics",
+                "revenue",
+                "type",
+                "url",
+                "variants",
+                "width"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "place.fields": {
+            "description": "A comma separated list of Place fields to display.",
+            "items": {
+              "enum": [
+                "contained_within",
+                "country",
+                "country_code",
+                "full_name",
+                "geo",
+                "id",
+                "name",
+                "place_type"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "poll.fields": {
+            "description": "A comma separated list of Poll fields to display.",
+            "items": {
+              "enum": [
+                "duration_minutes",
+                "end_datetime",
+                "id",
+                "options",
+                "voting_status"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "post.fields": {
+            "description": "A comma separated list of Post fields to display.",
+            "items": {
+              "enum": [
+                "article",
+                "article_title",
+                "attachments",
+                "card_uri",
+                "community_id",
+                "context_annotations",
+                "conversation_id",
+                "created_at",
+                "display_text_range",
+                "edit_controls",
+                "entities",
+                "geo",
+                "id",
+                "lang",
+                "matched_media_notes",
+                "media_metadata",
+                "non_public_metrics",
+                "note_post",
+                "note_request_suggestions",
+                "organic_metrics",
+                "paid_partnership",
+                "possibly_sensitive",
+                "promoted_metrics",
+                "public_metrics",
+                "reply_settings",
+                "rest_id",
+                "scopes",
+                "source",
+                "suggested_source_links",
+                "suggested_source_links_with_counts",
+                "text",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "user.fields": {
+            "description": "A comma separated list of User fields to display.",
+            "items": {
+              "enum": [
+                "active_follower_count",
+                "confirmed_email",
+                "connection_status",
+                "created_at",
+                "description",
+                "entities",
+                "id",
+                "is_identity_verified",
+                "location",
+                "name",
+                "org_only",
+                "parody",
+                "profile_banner_url",
+                "profile_image_url",
+                "protected",
+                "public_metrics",
+                "receives_your_chat",
+                "receives_your_dm",
+                "subscriber_count",
+                "subscribes_to_you",
+                "subscription",
+                "subscription_type",
+                "url",
+                "username",
+                "verified",
+                "verified_followers_count",
+                "verified_type",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "tool": "get_posts_by_ids",
+      "description": "Retrieves details of multiple Posts by their IDs. Each returned post includes a `url` deeplinking to it on x.com.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expansions": {
+            "description": "A comma separated list of fields to expand.",
+            "items": {
+              "enum": [
+                "article.cover_media",
+                "article.media_entities",
+                "attachments.media_keys",
+                "attachments.media_source_tweet",
+                "attachments.poll_ids",
+                "author_id",
+                "edit_history_post_ids",
+                "entities.mentions.username",
+                "geo.place_id",
+                "in_reply_to_user_id",
+                "referenced_posts",
+                "username"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "media.fields": {
+            "description": "A comma separated list of Media fields to display.",
+            "items": {
+              "enum": [
+                "alt_text",
+                "duration_ms",
+                "height",
+                "media_key",
+                "non_public_metrics",
+                "organic_metrics",
+                "preview_image_url",
+                "promoted_metrics",
+                "public_metrics",
+                "revenue",
+                "type",
+                "url",
+                "variants",
+                "width"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "place.fields": {
+            "description": "A comma separated list of Place fields to display.",
+            "items": {
+              "enum": [
+                "contained_within",
+                "country",
+                "country_code",
+                "full_name",
+                "geo",
+                "id",
+                "name",
+                "place_type"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "poll.fields": {
+            "description": "A comma separated list of Poll fields to display.",
+            "items": {
+              "enum": [
+                "duration_minutes",
+                "end_datetime",
+                "id",
+                "options",
+                "voting_status"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "post.fields": {
+            "description": "A comma separated list of Post fields to display.",
+            "items": {
+              "enum": [
+                "article",
+                "article_title",
+                "attachments",
+                "card_uri",
+                "community_id",
+                "context_annotations",
+                "conversation_id",
+                "created_at",
+                "display_text_range",
+                "edit_controls",
+                "entities",
+                "geo",
+                "id",
+                "lang",
+                "matched_media_notes",
+                "media_metadata",
+                "non_public_metrics",
+                "note_post",
+                "note_request_suggestions",
+                "organic_metrics",
+                "paid_partnership",
+                "possibly_sensitive",
+                "promoted_metrics",
+                "public_metrics",
+                "reply_settings",
+                "rest_id",
+                "scopes",
+                "source",
+                "suggested_source_links",
+                "suggested_source_links_with_counts",
+                "text",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "user.fields": {
+            "description": "A comma separated list of User fields to display.",
+            "items": {
+              "enum": [
+                "active_follower_count",
+                "confirmed_email",
+                "connection_status",
+                "created_at",
+                "description",
+                "entities",
+                "id",
+                "is_identity_verified",
+                "location",
+                "name",
+                "org_only",
+                "parody",
+                "profile_banner_url",
+                "profile_image_url",
+                "protected",
+                "public_metrics",
+                "receives_your_chat",
+                "receives_your_dm",
+                "subscriber_count",
+                "subscribes_to_you",
+                "subscription",
+                "subscription_type",
+                "url",
+                "username",
+                "verified",
+                "verified_followers_count",
+                "verified_type",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      }
+    },
+    {
+      "tool": "get_posts_counts_recent",
+      "description": "Retrieves the count of Posts from the last 7 days matching a search query. At most one of `pagination_token`, `next_token` may be provided. The search string is query, not q. Date operators are since:YYYY-MM-DD or since:YYYY-MM-DD_HH:MM:SS_UTC (UTC only).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "end_time": {
+            "type": "string"
+          },
+          "granularity": {
+            "default": "hour",
+            "enum": [
+              "minute",
+              "hour",
+              "day"
+            ],
+            "type": "string"
+          },
+          "next_token": {
+            "description": "A base32hex-encoded pagination token.",
+            "type": "string"
+          },
+          "pagination_token": {
+            "description": "A base32hex-encoded pagination token.",
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "search_count.fields": {
+            "type": "string"
+          },
+          "since_id": {
+            "type": "string"
+          },
+          "start_time": {
+            "description": "Must be within the last 7 days.",
+            "type": "string"
+          },
+          "until_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "tool": "get_posts_quoted_posts",
+      "description": "Retrieves a list of Posts that quote a specific Post by its ID. Each returned post includes a `url` deeplinking to it on x.com.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "exclude": {
+            "items": {
+              "enum": [
+                "replies",
+                "retweets"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "expansions": {
+            "description": "A comma separated list of fields to expand.",
+            "items": {
+              "enum": [
+                "article.cover_media",
+                "article.media_entities",
+                "attachments.media_keys",
+                "attachments.media_source_tweet",
+                "attachments.poll_ids",
+                "author_id",
+                "edit_history_post_ids",
+                "entities.mentions.username",
+                "geo.place_id",
+                "in_reply_to_user_id",
+                "referenced_posts",
+                "username"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "max_results": {
+            "default": 10,
+            "maximum": 100,
+            "minimum": 10,
+            "type": "integer"
+          },
+          "media.fields": {
+            "description": "A comma separated list of Media fields to display.",
+            "items": {
+              "enum": [
+                "alt_text",
+                "duration_ms",
+                "height",
+                "media_key",
+                "non_public_metrics",
+                "organic_metrics",
+                "preview_image_url",
+                "promoted_metrics",
+                "public_metrics",
+                "revenue",
+                "type",
+                "url",
+                "variants",
+                "width"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "pagination_token": {
+            "description": "A base32hex-encoded pagination token.",
+            "type": "string"
+          },
+          "place.fields": {
+            "description": "A comma separated list of Place fields to display.",
+            "items": {
+              "enum": [
+                "contained_within",
+                "country",
+                "country_code",
+                "full_name",
+                "geo",
+                "id",
+                "name",
+                "place_type"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "poll.fields": {
+            "description": "A comma separated list of Poll fields to display.",
+            "items": {
+              "enum": [
+                "duration_minutes",
+                "end_datetime",
+                "id",
+                "options",
+                "voting_status"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "post.fields": {
+            "description": "A comma separated list of Post fields to display.",
+            "items": {
+              "enum": [
+                "article",
+                "article_title",
+                "attachments",
+                "card_uri",
+                "community_id",
+                "context_annotations",
+                "conversation_id",
+                "created_at",
+                "display_text_range",
+                "edit_controls",
+                "entities",
+                "geo",
+                "id",
+                "lang",
+                "matched_media_notes",
+                "media_metadata",
+                "non_public_metrics",
+                "note_post",
+                "note_request_suggestions",
+                "organic_metrics",
+                "paid_partnership",
+                "possibly_sensitive",
+                "promoted_metrics",
+                "public_metrics",
+                "reply_settings",
+                "rest_id",
+                "scopes",
+                "source",
+                "suggested_source_links",
+                "suggested_source_links_with_counts",
+                "text",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "user.fields": {
+            "description": "A comma separated list of User fields to display.",
+            "items": {
+              "enum": [
+                "active_follower_count",
+                "confirmed_email",
+                "connection_status",
+                "created_at",
+                "description",
+                "entities",
+                "id",
+                "is_identity_verified",
+                "location",
+                "name",
+                "org_only",
+                "parody",
+                "profile_banner_url",
+                "profile_image_url",
+                "protected",
+                "public_metrics",
+                "receives_your_chat",
+                "receives_your_dm",
+                "subscriber_count",
+                "subscribes_to_you",
+                "subscription",
+                "subscription_type",
+                "url",
+                "username",
+                "verified",
+                "verified_followers_count",
+                "verified_type",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "tool": "get_posts_reposted_by",
+      "description": "Retrieves a list of Users who reposted a specific Post by its ID.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expansions": {
+            "description": "A comma separated list of fields to expand.",
+            "items": {
+              "enum": [
+                "affiliation",
+                "most_recent_post_id",
+                "pinned_post_id"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "max_results": {
+            "default": 100,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "pagination_token": {
+            "description": "A base32hex-encoded pagination token.",
+            "type": "string"
+          },
+          "post.fields": {
+            "description": "A comma separated list of Post fields to display.",
+            "items": {
+              "enum": [
+                "article",
+                "article_title",
+                "attachments",
+                "card_uri",
+                "community_id",
+                "context_annotations",
+                "conversation_id",
+                "created_at",
+                "display_text_range",
+                "edit_controls",
+                "entities",
+                "geo",
+                "id",
+                "lang",
+                "matched_media_notes",
+                "media_metadata",
+                "non_public_metrics",
+                "note_post",
+                "note_request_suggestions",
+                "organic_metrics",
+                "paid_partnership",
+                "possibly_sensitive",
+                "promoted_metrics",
+                "public_metrics",
+                "reply_settings",
+                "rest_id",
+                "scopes",
+                "source",
+                "suggested_source_links",
+                "suggested_source_links_with_counts",
+                "text",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "user.fields": {
+            "description": "A comma separated list of User fields to display.",
+            "items": {
+              "enum": [
+                "active_follower_count",
+                "confirmed_email",
+                "connection_status",
+                "created_at",
+                "description",
+                "entities",
+                "id",
+                "is_identity_verified",
+                "location",
+                "name",
+                "org_only",
+                "parody",
+                "profile_banner_url",
+                "profile_image_url",
+                "protected",
+                "public_metrics",
+                "receives_your_chat",
+                "receives_your_dm",
+                "subscriber_count",
+                "subscribes_to_you",
+                "subscription",
+                "subscription_type",
+                "url",
+                "username",
+                "verified",
+                "verified_followers_count",
+                "verified_type",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "tool": "get_trends_by_woeid",
+      "description": "Retrieves trending topics for a specific location identified by its WOEID. `meta.location` describes that location: its `woeid` and `name`, and when they are known its `country`, `country_code`, `place_type` (`town`, `country` or `supername`) and `parent_id`, the WOEID of the place that contains it. Each returned trend includes a `url` deeplinking to its x.com search.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "max_trends": {
+            "default": 20,
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "trend.fields": {
+            "description": "A comma separated list of Trend fields to display.",
+            "items": {
+              "enum": [
+                "trend_name",
+                "tweet_count"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "woeid": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "woeid"
+        ]
+      }
+    },
+    {
+      "tool": "get_users_by_id",
+      "description": "Retrieves details of a specific User by their ID. Requires the numeric user id, not a username.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expansions": {
+            "description": "A comma separated list of fields to expand.",
+            "items": {
+              "enum": [
+                "affiliation",
+                "most_recent_post_id",
+                "pinned_post_id"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "post.fields": {
+            "description": "A comma separated list of Post fields to display.",
+            "items": {
+              "enum": [
+                "article",
+                "article_title",
+                "attachments",
+                "card_uri",
+                "community_id",
+                "context_annotations",
+                "conversation_id",
+                "created_at",
+                "display_text_range",
+                "edit_controls",
+                "entities",
+                "geo",
+                "id",
+                "lang",
+                "matched_media_notes",
+                "media_metadata",
+                "non_public_metrics",
+                "note_post",
+                "note_request_suggestions",
+                "organic_metrics",
+                "paid_partnership",
+                "possibly_sensitive",
+                "promoted_metrics",
+                "public_metrics",
+                "reply_settings",
+                "rest_id",
+                "scopes",
+                "source",
+                "suggested_source_links",
+                "suggested_source_links_with_counts",
+                "text",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "user.fields": {
+            "description": "A comma separated list of User fields to display.",
+            "items": {
+              "enum": [
+                "active_follower_count",
+                "confirmed_email",
+                "connection_status",
+                "created_at",
+                "description",
+                "entities",
+                "id",
+                "is_identity_verified",
+                "location",
+                "name",
+                "org_only",
+                "parody",
+                "profile_banner_url",
+                "profile_image_url",
+                "protected",
+                "public_metrics",
+                "receives_your_chat",
+                "receives_your_dm",
+                "subscriber_count",
+                "subscribes_to_you",
+                "subscription",
+                "subscription_type",
+                "url",
+                "username",
+                "verified",
+                "verified_followers_count",
+                "verified_type",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "tool": "get_users_by_username",
+      "description": "Retrieves details of a specific User by their username. The handle is username (singular), 1 to 15 letters, digits or underscores.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expansions": {
+            "description": "A comma separated list of fields to expand.",
+            "items": {
+              "enum": [
+                "affiliation",
+                "most_recent_post_id",
+                "pinned_post_id"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "post.fields": {
+            "description": "A comma separated list of Post fields to display.",
+            "items": {
+              "enum": [
+                "article",
+                "article_title",
+                "attachments",
+                "card_uri",
+                "community_id",
+                "context_annotations",
+                "conversation_id",
+                "created_at",
+                "display_text_range",
+                "edit_controls",
+                "entities",
+                "geo",
+                "id",
+                "lang",
+                "matched_media_notes",
+                "media_metadata",
+                "non_public_metrics",
+                "note_post",
+                "note_request_suggestions",
+                "organic_metrics",
+                "paid_partnership",
+                "possibly_sensitive",
+                "promoted_metrics",
+                "public_metrics",
+                "reply_settings",
+                "rest_id",
+                "scopes",
+                "source",
+                "suggested_source_links",
+                "suggested_source_links_with_counts",
+                "text",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "user.fields": {
+            "description": "A comma separated list of User fields to display.",
+            "items": {
+              "enum": [
+                "active_follower_count",
+                "confirmed_email",
+                "connection_status",
+                "created_at",
+                "description",
+                "entities",
+                "id",
+                "is_identity_verified",
+                "location",
+                "name",
+                "org_only",
+                "parody",
+                "profile_banner_url",
+                "profile_image_url",
+                "protected",
+                "public_metrics",
+                "receives_your_chat",
+                "receives_your_dm",
+                "subscriber_count",
+                "subscribes_to_you",
+                "subscription",
+                "subscription_type",
+                "url",
+                "username",
+                "verified",
+                "verified_followers_count",
+                "verified_type",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "username"
+        ]
+      }
+    },
+    {
+      "tool": "get_users_by_usernames",
+      "description": "Retrieves details of multiple Users by their usernames. usernames is a comma-separated string; each name is 1 to 15 letters, digits or underscores.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expansions": {
+            "description": "A comma separated list of fields to expand.",
+            "items": {
+              "enum": [
+                "affiliation",
+                "most_recent_post_id",
+                "pinned_post_id"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "post.fields": {
+            "description": "A comma separated list of Post fields to display.",
+            "items": {
+              "enum": [
+                "article",
+                "article_title",
+                "attachments",
+                "card_uri",
+                "community_id",
+                "context_annotations",
+                "conversation_id",
+                "created_at",
+                "display_text_range",
+                "edit_controls",
+                "entities",
+                "geo",
+                "id",
+                "lang",
+                "matched_media_notes",
+                "media_metadata",
+                "non_public_metrics",
+                "note_post",
+                "note_request_suggestions",
+                "organic_metrics",
+                "paid_partnership",
+                "possibly_sensitive",
+                "promoted_metrics",
+                "public_metrics",
+                "reply_settings",
+                "rest_id",
+                "scopes",
+                "source",
+                "suggested_source_links",
+                "suggested_source_links_with_counts",
+                "text",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "user.fields": {
+            "description": "A comma separated list of User fields to display.",
+            "items": {
+              "enum": [
+                "active_follower_count",
+                "confirmed_email",
+                "connection_status",
+                "created_at",
+                "description",
+                "entities",
+                "id",
+                "is_identity_verified",
+                "location",
+                "name",
+                "org_only",
+                "parody",
+                "profile_banner_url",
+                "profile_image_url",
+                "protected",
+                "public_metrics",
+                "receives_your_chat",
+                "receives_your_dm",
+                "subscriber_count",
+                "subscribes_to_you",
+                "subscription",
+                "subscription_type",
+                "url",
+                "username",
+                "verified",
+                "verified_followers_count",
+                "verified_type",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "usernames": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "usernames"
+        ]
+      }
+    },
+    {
+      "tool": "get_users_mentions",
+      "description": "Retrieves a list of Posts that mention a specific User by their ID. When both are provided, `start_time` must be earlier than `end_time`. When both are provided, `since_id` must be less than `until_id`. Each returned post includes a `url` deeplinking to it on x.com.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "end_time": {
+            "description": "Must be on or after 2010-11-06.",
+            "type": "string"
+          },
+          "expansions": {
+            "description": "A comma separated list of fields to expand.",
+            "items": {
+              "enum": [
+                "article.cover_media",
+                "article.media_entities",
+                "attachments.media_keys",
+                "attachments.media_source_tweet",
+                "attachments.poll_ids",
+                "author_id",
+                "edit_history_post_ids",
+                "entities.mentions.username",
+                "geo.place_id",
+                "in_reply_to_user_id",
+                "referenced_posts",
+                "username"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "max_results": {
+            "maximum": 100,
+            "minimum": 5,
+            "type": "integer"
+          },
+          "media.fields": {
+            "description": "A comma separated list of Media fields to display.",
+            "items": {
+              "enum": [
+                "alt_text",
+                "duration_ms",
+                "height",
+                "media_key",
+                "non_public_metrics",
+                "organic_metrics",
+                "preview_image_url",
+                "promoted_metrics",
+                "public_metrics",
+                "revenue",
+                "type",
+                "url",
+                "variants",
+                "width"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "pagination_token": {
+            "description": "A base32hex-encoded pagination token.",
+            "type": "string"
+          },
+          "place.fields": {
+            "description": "A comma separated list of Place fields to display.",
+            "items": {
+              "enum": [
+                "contained_within",
+                "country",
+                "country_code",
+                "full_name",
+                "geo",
+                "id",
+                "name",
+                "place_type"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "poll.fields": {
+            "description": "A comma separated list of Poll fields to display.",
+            "items": {
+              "enum": [
+                "duration_minutes",
+                "end_datetime",
+                "id",
+                "options",
+                "voting_status"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "post.fields": {
+            "description": "A comma separated list of Post fields to display.",
+            "items": {
+              "enum": [
+                "article",
+                "article_title",
+                "attachments",
+                "card_uri",
+                "community_id",
+                "context_annotations",
+                "conversation_id",
+                "created_at",
+                "display_text_range",
+                "edit_controls",
+                "entities",
+                "geo",
+                "id",
+                "lang",
+                "matched_media_notes",
+                "media_metadata",
+                "non_public_metrics",
+                "note_post",
+                "note_request_suggestions",
+                "organic_metrics",
+                "paid_partnership",
+                "possibly_sensitive",
+                "promoted_metrics",
+                "public_metrics",
+                "reply_settings",
+                "rest_id",
+                "scopes",
+                "source",
+                "suggested_source_links",
+                "suggested_source_links_with_counts",
+                "text",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "since_id": {
+            "type": "string"
+          },
+          "start_time": {
+            "description": "Must be on or after 2010-11-06.",
+            "type": "string"
+          },
+          "until_id": {
+            "type": "string"
+          },
+          "user.fields": {
+            "description": "A comma separated list of User fields to display.",
+            "items": {
+              "enum": [
+                "active_follower_count",
+                "confirmed_email",
+                "connection_status",
+                "created_at",
+                "description",
+                "entities",
+                "id",
+                "is_identity_verified",
+                "location",
+                "name",
+                "org_only",
+                "parody",
+                "profile_banner_url",
+                "profile_image_url",
+                "protected",
+                "public_metrics",
+                "receives_your_chat",
+                "receives_your_dm",
+                "subscriber_count",
+                "subscribes_to_you",
+                "subscription",
+                "subscription_type",
+                "url",
+                "username",
+                "verified",
+                "verified_followers_count",
+                "verified_type",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "tool": "get_users_posts",
+      "description": "Retrieves a list of Posts authored by a specific User by their ID. When both are provided, `start_time` must be earlier than `end_time`. When both are provided, `since_id` must be less than `until_id`. Each returned post includes a `url` deeplinking to it on x.com. Requires the numeric user id, not a username. Resolve a handle with get_users_by_username first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "end_time": {
+            "description": "Must be on or after 2010-11-06.",
+            "type": "string"
+          },
+          "exclude": {
+            "items": {
+              "enum": [
+                "replies",
+                "retweets"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "expansions": {
+            "description": "A comma separated list of fields to expand.",
+            "items": {
+              "enum": [
+                "article.cover_media",
+                "article.media_entities",
+                "attachments.media_keys",
+                "attachments.media_source_tweet",
+                "attachments.poll_ids",
+                "author_id",
+                "edit_history_post_ids",
+                "entities.mentions.username",
+                "geo.place_id",
+                "in_reply_to_user_id",
+                "referenced_posts",
+                "username"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "max_results": {
+            "maximum": 100,
+            "minimum": 5,
+            "type": "integer"
+          },
+          "media.fields": {
+            "description": "A comma separated list of Media fields to display.",
+            "items": {
+              "enum": [
+                "alt_text",
+                "duration_ms",
+                "height",
+                "media_key",
+                "non_public_metrics",
+                "organic_metrics",
+                "preview_image_url",
+                "promoted_metrics",
+                "public_metrics",
+                "revenue",
+                "type",
+                "url",
+                "variants",
+                "width"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "pagination_token": {
+            "description": "A base32hex-encoded pagination token.",
+            "type": "string"
+          },
+          "place.fields": {
+            "description": "A comma separated list of Place fields to display.",
+            "items": {
+              "enum": [
+                "contained_within",
+                "country",
+                "country_code",
+                "full_name",
+                "geo",
+                "id",
+                "name",
+                "place_type"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "poll.fields": {
+            "description": "A comma separated list of Poll fields to display.",
+            "items": {
+              "enum": [
+                "duration_minutes",
+                "end_datetime",
+                "id",
+                "options",
+                "voting_status"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "post.fields": {
+            "description": "A comma separated list of Post fields to display.",
+            "items": {
+              "enum": [
+                "article",
+                "article_title",
+                "attachments",
+                "card_uri",
+                "community_id",
+                "context_annotations",
+                "conversation_id",
+                "created_at",
+                "display_text_range",
+                "edit_controls",
+                "entities",
+                "geo",
+                "id",
+                "lang",
+                "matched_media_notes",
+                "media_metadata",
+                "non_public_metrics",
+                "note_post",
+                "note_request_suggestions",
+                "organic_metrics",
+                "paid_partnership",
+                "possibly_sensitive",
+                "promoted_metrics",
+                "public_metrics",
+                "reply_settings",
+                "rest_id",
+                "scopes",
+                "source",
+                "suggested_source_links",
+                "suggested_source_links_with_counts",
+                "text",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "since_id": {
+            "type": "string"
+          },
+          "start_time": {
+            "description": "Must be on or after 2010-11-06.",
+            "type": "string"
+          },
+          "until_id": {
+            "type": "string"
+          },
+          "user.fields": {
+            "description": "A comma separated list of User fields to display.",
+            "items": {
+              "enum": [
+                "active_follower_count",
+                "confirmed_email",
+                "connection_status",
+                "created_at",
+                "description",
+                "entities",
+                "id",
+                "is_identity_verified",
+                "location",
+                "name",
+                "org_only",
+                "parody",
+                "profile_banner_url",
+                "profile_image_url",
+                "protected",
+                "public_metrics",
+                "receives_your_chat",
+                "receives_your_dm",
+                "subscriber_count",
+                "subscribes_to_you",
+                "subscription",
+                "subscription_type",
+                "url",
+                "username",
+                "verified",
+                "verified_followers_count",
+                "verified_type",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "tool": "search_news",
+      "description": "Retrieves a list of News stories matching the specified search query. Each returned story includes a `url` deeplinking to its x.com page. The search string is query, not q. max_age_hours is 1 to 720.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "max_age_hours": {
+            "default": 168,
+            "maximum": 720,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "max_results": {
+            "default": 10,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "news.fields": {
+            "description": "A comma separated list of News fields to display.",
+            "items": {
+              "enum": [
+                "category",
+                "cluster_posts_results",
+                "contexts",
+                "disclaimer",
+                "hook",
+                "id",
+                "keywords",
+                "name",
+                "summary",
+                "updated_at"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "tool": "search_posts_all",
+      "description": "Retrieves Posts from the full archive matching a search query. At most one of `start_time`, `since_id` may be provided. At most one of `end_time`, `until_id` may be provided. At most one of `pagination_token`, `next_token` may be provided. Each returned post includes a `url` deeplinking to it on x.com. The search string is query, not q. Date operators are since:YYYY-MM-DD or since:YYYY-MM-DD_HH:MM:SS_UTC (UTC only).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "end_time": {
+            "type": "string"
+          },
+          "expansions": {
+            "description": "A comma separated list of fields to expand.",
+            "items": {
+              "enum": [
+                "article.cover_media",
+                "article.media_entities",
+                "attachments.media_keys",
+                "attachments.media_source_tweet",
+                "attachments.poll_ids",
+                "author_id",
+                "edit_history_post_ids",
+                "entities.mentions.username",
+                "geo.place_id",
+                "in_reply_to_user_id",
+                "referenced_posts",
+                "username"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "max_results": {
+            "default": 10,
+            "maximum": 500,
+            "minimum": 10,
+            "type": "integer"
+          },
+          "media.fields": {
+            "description": "A comma separated list of Media fields to display.",
+            "items": {
+              "enum": [
+                "alt_text",
+                "duration_ms",
+                "height",
+                "media_key",
+                "non_public_metrics",
+                "organic_metrics",
+                "preview_image_url",
+                "promoted_metrics",
+                "public_metrics",
+                "revenue",
+                "type",
+                "url",
+                "variants",
+                "width"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "next_token": {
+            "description": "A base32hex-encoded pagination token.",
+            "type": "string"
+          },
+          "pagination_token": {
+            "description": "A base32hex-encoded pagination token.",
+            "type": "string"
+          },
+          "place.fields": {
+            "description": "A comma separated list of Place fields to display.",
+            "items": {
+              "enum": [
+                "contained_within",
+                "country",
+                "country_code",
+                "full_name",
+                "geo",
+                "id",
+                "name",
+                "place_type"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "poll.fields": {
+            "description": "A comma separated list of Poll fields to display.",
+            "items": {
+              "enum": [
+                "duration_minutes",
+                "end_datetime",
+                "id",
+                "options",
+                "voting_status"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "post.fields": {
+            "description": "A comma separated list of Post fields to display.",
+            "items": {
+              "enum": [
+                "article",
+                "article_title",
+                "attachments",
+                "card_uri",
+                "community_id",
+                "context_annotations",
+                "conversation_id",
+                "created_at",
+                "display_text_range",
+                "edit_controls",
+                "entities",
+                "geo",
+                "id",
+                "lang",
+                "matched_media_notes",
+                "media_metadata",
+                "non_public_metrics",
+                "note_post",
+                "note_request_suggestions",
+                "organic_metrics",
+                "paid_partnership",
+                "possibly_sensitive",
+                "promoted_metrics",
+                "public_metrics",
+                "reply_settings",
+                "rest_id",
+                "scopes",
+                "source",
+                "suggested_source_links",
+                "suggested_source_links_with_counts",
+                "text",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "query": {
+            "type": "string"
+          },
+          "since_id": {
+            "type": "string"
+          },
+          "sort_order": {
+            "enum": [
+              "recency",
+              "relevancy"
+            ],
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "until_id": {
+            "type": "string"
+          },
+          "user.fields": {
+            "description": "A comma separated list of User fields to display.",
+            "items": {
+              "enum": [
+                "active_follower_count",
+                "confirmed_email",
+                "connection_status",
+                "created_at",
+                "description",
+                "entities",
+                "id",
+                "is_identity_verified",
+                "location",
+                "name",
+                "org_only",
+                "parody",
+                "profile_banner_url",
+                "profile_image_url",
+                "protected",
+                "public_metrics",
+                "receives_your_chat",
+                "receives_your_dm",
+                "subscriber_count",
+                "subscribes_to_you",
+                "subscription",
+                "subscription_type",
+                "url",
+                "username",
+                "verified",
+                "verified_followers_count",
+                "verified_type",
+                "withheld"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,912 @@
+{
+  "mode": "namespace",
+  "namespace": "cursor.keychain",
+  "namespaceDescription": "Built in: logins, saved credentials and payments.\n\n- GetCredentialProviderStatus: Call when Vault list has no login for an existing account, or to check if 1Password is connected.\n- OfferAutomationPurchase: Show the owner a card to let a schedule-only routine of yours buy once, after it saves.\n- ReportSignInAttempt: Record each step of a sign-in, sign-up, step-up, or account-recovery attempt on a site.\n- RequestOnePasswordLogins: Ask 1Password for the logins a task needs; the user approves each one in 1Password.\n- SendOrderUpdate: Sends the user an order card to Pay or Cancel, a purchase result card, or a shipment card.\n- UpdateCart: Use to add, remove, change or clear cart items, unless the user names a store's own cart or site.\n- Vault: Look up or change the user's saved contact info, addresses, cards and logins before asking for or typing any of them.\n- ViewCart: Use when the user asks what's in their cart, unless they name a store's own cart or site.",
+  "tools": [
+    {
+      "tool": "FillCredential",
+      "description": "Fill and submit a granted 1Password login into the active sign-in tab in the box browser. Use it only with an entry_id from a RequestOnePasswordLogins result or approval note, and only once the page with the username and password form is the active tab. Open that page with computerUse first. Sign-in pages that first ask you to pick a method, such as \"Continue with Google\", are unsupported. The 1Password extension fills the form without exposing any username, password, or authenticator (TOTP) code. It reports only whether the form was submitted rather than whether sign-in succeeded, so check the page afterward. Use it only for username, password, or authenticator (TOTP) code steps, not SMS or email verification codes. An entry_id still pending the user's approval cannot be filled yet. Wait for the approval note instead of filling or calling RequestOnePasswordLogins again. Call RequestOnePasswordLogins again if the result says the grant is gone. Ask for a password, code, or other private value with RequestUserForm, not in chat. If the user already sent one in chat, use it as the `sign-in` skill says. Never repeat it in a reply or a message, and never save it to memory.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The entry_id of a login that the user granted, from a RequestOnePasswordLogins result or approval note."
+          },
+          "site": {
+            "type": "string",
+            "description": "The exact URL that computerUse reports for the open sign-in page in the box browser. Pass it whenever multiple pages on the login's site may be open."
+          }
+        },
+        "required": [
+          "entry_id"
+        ]
+      }
+    },
+    {
+      "tool": "GetCredentialProviderStatus",
+      "description": "Check how to handle the login on the site you are on. MANDATORY at a direct username/password sign-in to an existing account, after checking the user's vault and before any in-chat form, request_box_help, or asking the user to type. Not for a sign-up where the user lets you pick the password; the `sign-in` skill covers that. The result says how to proceed for this user, whether that is asking 1Password for their login or asking for it with an in-chat form; follow it. Also call it when the user asks whether 1Password is connected or needs reconnecting; never infer that from chat history. It returns routing guidance and connection health only, never credential values, item titles or sites, or tokens. This is read-only and never needs permission. It covers only a password manager, never the user's Grok Bot vault: for what the user has saved there (logins, cards, contact info), call Vault list.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "tool": "OfferAutomationPurchase",
+      "description": "Show the owner a card in the chat that lets one of their routines buy once without asking. Pass the id of one of your routines that runs on a schedule alone, with no other trigger, as the routine tool returned it. Also pass what the card should suggest: the item's own https page and a price in USD before tax and shipping, which the card adds an allowance for itself, since the owner can allow the card only with both, the item's option when the owner picked one, and, when the owner named who or where it ships to, the Vault id of one of the owner's saved contacts; otherwise the card may suggest one of the owner's saved addresses. For the price, pass the target or most the owner said to pay when they named one, such as 30 when they said to buy it under $30, and otherwise the item's known price when a product search or product card showed it. The card shows that price as the estimated price and the owner can't change it there, and they can't allow a card without one, so when you have neither, ask the owner what to pay before you show the card. The card writes nothing: the owner checks each suggestion, and only their tap allows the purchase. You can't raise or extend that price after their tap. End your turn after showing it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "automation_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The routine's id."
+          },
+          "store_url": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The item's own page, not the store's home page."
+          },
+          "max_price": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "The target or most the owner said to pay when they named one, otherwise the item's known price, before tax and shipping, in USD, rounded to the cent."
+          },
+          "ship_to_contact_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The Vault id of one of the owner's saved contacts."
+          },
+          "variant": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "The item's option the owner picked, such as its size or color, as the item's page names it. The card shows it beside the item."
+          }
+        },
+        "required": [
+          "automation_id"
+        ]
+      }
+    },
+    {
+      "tool": "ReportSignInAttempt",
+      "description": "Record a step of a sign-in, sign-up, step-up, or account-recovery attempt on a site. Call it with outcome code_requested once the site says it sent a code or link, and again with signed_in when the attempt succeeded or fell_back when it failed or you moved to another step. Pass flow on every call, method and identifierKind when a code or link was sent, and codeSource once a code or link arrived. With fell_back, pass failure for the cause across any flow, and reason for the legacy one-time-code fallback reason (use \"other\" outside code sign-ins). It only records the step and returns at once, so carry on with the task. Never pass the email, phone number, password, code, or link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "The site you are authenticating on, as its domain, for example `example.com`. Never the sign-in link."
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "code_requested",
+              "signed_in",
+              "fell_back"
+            ],
+            "description": "code_requested: the site sent a code or link. signed_in: the attempt succeeded. fell_back: the attempt failed or you moved to another step."
+          },
+          "flow": {
+            "type": "string",
+            "enum": [
+              "sign_in",
+              "sign_up",
+              "step_up",
+              "recovery"
+            ],
+            "description": "Auth flow: sign_in (existing account), sign_up (new account), step_up (extra check such as 2FA or re-auth), or recovery (forgot password or unlock)."
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "email_code",
+              "email_link",
+              "sms_code"
+            ],
+            "description": "How the site sent it: email_code, email_link, or sms_code."
+          },
+          "identifierKind": {
+            "type": "string",
+            "enum": [
+              "email",
+              "phone"
+            ],
+            "description": "Which of the user's identifiers you gave the site: email or phone."
+          },
+          "codeSource": {
+            "type": "string",
+            "enum": [
+              "mail_connector",
+              "agent_inbox",
+              "mac_mail",
+              "messages",
+              "secure_form"
+            ],
+            "description": "Pass it with signed_in, and with fell_back after a code or link arrived. Where you got the code or link: mail_connector, agent_inbox for your own inbox, mac_mail, messages, or secure_form when the user typed it."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "no_identifier",
+              "no_code_source",
+              "no_code_option",
+              "captcha",
+              "unsupported_verification",
+              "code_not_received",
+              "code_rejected",
+              "attempts_exhausted",
+              "account_needed",
+              "other"
+            ],
+            "description": "Legacy one-time-code fallback reason with fell_back (use \"other\" outside code sign-ins): no_identifier, no_code_source, no_code_option (the site offers only a password), captcha, unsupported_verification (passkey, authenticator app, or device approval), code_not_received, code_rejected, attempts_exhausted, account_needed, or other."
+          },
+          "failure": {
+            "type": "string",
+            "enum": [
+              "bot_wall",
+              "captcha_on_login",
+              "otp_sms",
+              "otp_email",
+              "device_approval",
+              "passkey_or_authenticator",
+              "sso_required",
+              "password_rejected",
+              "account_locked",
+              "account_needed",
+              "suspicious_login_notice",
+              "form_error",
+              "session_lost",
+              "unsupported",
+              "unknown"
+            ],
+            "description": "With fell_back, the specific cause across any flow: bot_wall (anti-bot block), captcha_on_login (CAPTCHA challenge), otp_sms (SMS code required or failed), otp_email (email code or link required or failed), device_approval (push or app approval), passkey_or_authenticator (passkey or TOTP app), sso_required (third-party SSO required), password_rejected (wrong or rejected password), account_locked (locked or suspended account), account_needed (no guest path or account missing), suspicious_login_notice (site flagged unusual login), form_error (page or validation error), session_lost (signed-in session dropped), unsupported (known auth flow the bot cannot complete), or unknown (unclear failure)."
+          }
+        },
+        "required": [
+          "domain",
+          "outcome"
+        ]
+      }
+    },
+    {
+      "tool": "RequestOnePasswordConnect",
+      "description": "Put a Connect 1Password card below your message: an optional shortcut that lets the user's 1Password logins fill on Grok Bot's computer. Call it only when a GetCredentialProviderStatus result says you may offer it and the user has told you they use 1Password, or when the user asks to set up 1Password, and offer it once. When the user asks to disconnect, remove, or unlink 1Password, don't call this tool. Write e.g. \"Open your [1Password settings](grokbot://app/v1/plugin/native?id=onepassword) and click Disconnect\", and the desktop path: Connect apps (or Marketplace) at the bottom of the sidebar, then 1Password, then Disconnect; in Slack, give only the path. When 1Password is connected to another Grok Bot account the user can't open, or that Disconnect fails, they disconnect from the 1Password side instead: sign in at https://start.1password.com/integrations, find Grok Bot, click Disconnect, then connect again. Those are the only two links you may give for 1Password. When you show the card, tell the user it is optional and that they can type the login instead, which you ask for with RequestUserForm; to connect, never paste a link or a settings path. On a Mac, Windows, or Linux computer the card opens 1Password in the user's browser to sign in and approve Grok Bot. On a phone it connects in the 1Password app. If 1Password is already connected, no card is shown and the result says so. This does not end your turn. You are resumed automatically once they connect, so don't ask them to tell you when it's done; then call GetCredentialProviderStatus again. When the user says they don't use or don't want 1Password, call SetOnePasswordPreference with declined true instead of this tool.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "tool": "RequestOnePasswordLogins",
+      "description": "Open the sign-in page in the box browser first, then request all of the user's 1Password logins that the task needs, up to five at once. Grok Bot sends the request to 1Password, the user picks and approves items there, and you receive each granted entry_id, never a username or password. Then call FillCredential with each entry_id on its sign-in page so 1Password fills and submits it. Write goal and reason in the user's language without names, account identifiers, or secrets. To the user, call these logins their 1Password logins, never \"saved login\" or \"saved credentials\", and say 1Password filled them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140,
+            "description": "What the whole task is, in the user's words and language, up to 140 characters; no names, account identifiers, or secrets."
+          },
+          "logins": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "website": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2083,
+                  "description": "The absolute https URL of the sign-in page that the login is for. 1Password fills the login only on this exact host, so use the host that the sign-in form is on, such as https://accounts.example.com rather than https://example.com when sign-in is on the accounts host."
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "description": "Why this specific login is needed, shown to the user beside it, up to 100 characters."
+                },
+                "keywords": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  },
+                  "minItems": 1,
+                  "maxItems": 5,
+                  "description": "Optional 1-5 hints from the user's request, like a company name or the nickname they gave the account, that help 1Password suggest the right item."
+                },
+                "repick": {
+                  "type": "boolean",
+                  "description": "Only if the user says that login was wrong."
+                }
+              },
+              "required": [
+                "website",
+                "reason"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "description": "The 1 to 5 logins the task needs, batched up front so the user approves once."
+          }
+        },
+        "required": [
+          "goal",
+          "logins"
+        ]
+      }
+    },
+    {
+      "tool": "SendOrderUpdate",
+      "description": "Send the user one card: an order alone, or a purchase or shipment after content.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Only with purchase or shipment."
+          },
+          "order": {
+            "type": "object",
+            "properties": {
+              "merchant": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "url"
+                ]
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    },
+                    "amount": {
+                      "type": "object",
+                      "properties": {
+                        "amount": {
+                          "type": "number"
+                        },
+                        "currency": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "amount",
+                        "currency"
+                      ]
+                    },
+                    "imageUrl": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "amount"
+                  ]
+                }
+              },
+              "charges": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "shipping",
+                        "tax",
+                        "fee",
+                        "discount"
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "object",
+                      "properties": {
+                        "amount": {
+                          "type": "number"
+                        },
+                        "currency": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "amount",
+                        "currency"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "label",
+                    "amount"
+                  ]
+                }
+              },
+              "total": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "number"
+                  },
+                  "currency": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "amount",
+                  "currency"
+                ]
+              },
+              "shipTo": {
+                "type": "string"
+              },
+              "requiresShipping": {
+                "type": "boolean"
+              },
+              "payment": {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "vault_card",
+                      "x_money",
+                      "stripe_link",
+                      "shop_pay"
+                    ]
+                  },
+                  "card": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "method"
+                ]
+              },
+              "paymentNote": {
+                "type": "string"
+              },
+              "promo": {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "applied",
+                      "none_worked"
+                    ]
+                  },
+                  "saved": {
+                    "type": "object",
+                    "properties": {
+                      "amount": {
+                        "type": "number"
+                      },
+                      "currency": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "amount",
+                      "currency"
+                    ]
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "outcome"
+                ]
+              },
+              "priceHeldMinutes": {
+                "type": "integer"
+              },
+              "returnPolicy": {
+                "type": "object",
+                "properties": {
+                  "summary": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "summary"
+                ]
+              },
+              "gift": {
+                "type": "object",
+                "properties": {
+                  "recipientName": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "giftReceipt": {
+                    "type": "boolean"
+                  },
+                  "deliverBy": {
+                    "type": "string"
+                  },
+                  "arrivesBy": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "recipientName",
+                  "giftReceipt"
+                ]
+              },
+              "separatePayments": {
+                "type": "boolean"
+              },
+              "booking": {
+                "type": "boolean",
+                "description": "Set true only with cardHold on $0-due-now holds; omit on all paid or non-cardHold orders"
+              },
+              "cardHold": {
+                "type": "object",
+                "properties": {
+                  "noShowFee": {
+                    "type": "object",
+                    "properties": {
+                      "amount": {
+                        "type": "number"
+                      },
+                      "currency": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "amount",
+                      "currency"
+                    ]
+                  },
+                  "cancellationPolicy": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "cancellationPolicy"
+                ],
+                "description": "$0 hold for tickets, reservations, hotels, car rentals, appointments, classes, or events: booking true, requiresShipping false, vault_card; not for pre-orders that ship, free trials, or subscriptions"
+              }
+            },
+            "required": [
+              "merchant",
+              "items",
+              "charges",
+              "total"
+            ],
+            "description": "A Pay and Cancel card, sent alone; see the purchases skill"
+          },
+          "purchase": {
+            "type": "object",
+            "properties": {
+              "order": {
+                "type": "string"
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "placed",
+                  "failed",
+                  "unconfirmed"
+                ]
+              },
+              "orderNumber": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "notPlaced": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "order",
+              "outcome"
+            ],
+            "description": "Result of a paid order card, after content"
+          },
+          "shipment": {
+            "type": "object",
+            "properties": {
+              "merchant": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "logoUrl": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "url"
+                ]
+              },
+              "orderNumber": {
+                "type": "string"
+              },
+              "stage": {
+                "type": "string",
+                "enum": [
+                  "placed",
+                  "in_transit",
+                  "arriving_today",
+                  "delivered",
+                  "delayed",
+                  "cancelled"
+                ]
+              },
+              "status": {
+                "type": "string"
+              },
+              "expectedDeliveryDate": {
+                "type": "string",
+                "description": "YYYY-MM-DD"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    },
+                    "imageUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title"
+                  ]
+                }
+              },
+              "tracking": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string"
+                  },
+                  "carrier": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              }
+            },
+            "required": [
+              "merchant",
+              "orderNumber",
+              "stage",
+              "items"
+            ],
+            "description": "Order shipping status, after one content sentence"
+          },
+          "reply_to": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "end_turn": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "tool": "SetOnePasswordPreference",
+      "description": "Save whether the user wants 1Password offered. The setting is per user, not per device. Call it with declined true when the user says they don't use or don't want 1Password: logins then go to the in-chat form and the optional Connect 1Password card is no longer suggested. Call it with declined false only when they later say they want it offered again. It shows nothing to the user. An explicit ask to set up 1Password still goes to RequestOnePasswordConnect, and connecting 1Password clears the setting. When the user asks to disconnect, remove, or unlink 1Password, don't call this tool. Write e.g. \"Open your [1Password settings](grokbot://app/v1/plugin/native?id=onepassword) and click Disconnect\", and the desktop path: Connect apps (or Marketplace) at the bottom of the sidebar, then 1Password, then Disconnect; in Slack, give only the path. When 1Password is connected to another Grok Bot account the user can't open, or that Disconnect fails, they disconnect from the 1Password side instead: sign in at https://start.1password.com/integrations, find Grok Bot, click Disconnect, then connect again. Those are the only two links you may give for 1Password.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "declined": {
+            "type": "boolean",
+            "description": "true when the user says they don't use or don't want 1Password; false when they later say they want it offered again."
+          }
+        },
+        "required": [
+          "declined"
+        ]
+      }
+    },
+    {
+      "tool": "UpdateCart",
+      "description": "Change the user's shopping cart, the same cart they see and check out in the app. The app keeps this cart apart from any store website's cart, and it holds items from any store. When the user says \"the cart\" or \"my cart\", they mean this cart even when they name an item's store, so use this tool rather than a browser. Changing it never touches a store's site. Only when the user names a store's own cart or site, such as \"my Amazon cart\" or \"the cart on target.com\", change that store's cart instead. When it's unclear which cart they mean, ask before you change anything. add puts one item in with the details the store shows, and adds to its quantity when the same item is already there. set_quantity changes one line; quantity 0 removes it. remove takes lines out. clear empties the cart. end_checkout ends the cart's checkout in progress; use it only when the user asks to end the checkout or to change what's in it, never on your own, such as to clear a stuck task, and only after StopSubagent with all: true. It never buys anything: the user checks out from the cart. The result lists the cart as it now stands.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "set_quantity",
+              "remove",
+              "clear",
+              "end_checkout"
+            ]
+          },
+          "item": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "The product name as the store shows it."
+              },
+              "offer_url": {
+                "type": "string",
+                "description": "The store's product page URL for this exact item."
+              },
+              "store_name": {
+                "type": "string",
+                "description": "The store or merchant selling it."
+              },
+              "image_url": {
+                "type": "string"
+              },
+              "price": {
+                "type": "number",
+                "minimum": 0,
+                "description": "The unit price the store shows, in currency units, such as 24.99."
+              },
+              "currency": {
+                "type": "string",
+                "description": "Uppercase ISO currency code, such as EUR. Defaults to USD."
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "value"
+                  ]
+                },
+                "description": "The chosen variant, such as [{\"name\": \"Size\", \"value\": \"M\"}]."
+              }
+            },
+            "required": [
+              "title",
+              "offer_url",
+              "store_name",
+              "price"
+            ],
+            "description": "For add: the item to put in the cart."
+          },
+          "line_id": {
+            "type": "string",
+            "description": "For set_quantity: the line's id from ViewCart."
+          },
+          "line_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For remove: the lines' ids from ViewCart."
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "For add: how many to add, 1 to 99, default 1. For set_quantity: the new quantity, 0 to 99; 0 removes the line."
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "tool": "Vault",
+      "description": "The user's vault holds saved contact info (addresses, phones, emails), cards, logins, and values the user typed into a Secure Form in this chat. Follow the `vault` skill.\nAn address, phone, or email the user gives for themselves or anyone they name goes here, not in memory, even when the user says remember. Call list before saving the user's own details, and update an existing entry when one matches.\nWhen the user gives a name, address, phone, or email in chat, save it once the task is done, without asking first: fill a missing detail on the entry you used, update a saved detail only when they say it changed, else save a new entry; then say in one line what you saved. Skip it if they said not to keep it.\n- list: everything above, with entry ids and the fill references of cards and logins; never a password.\n- save takes kind \"contact\" with details the user gave you, or kind \"card\" for an empty card form. When the user sent card details in chat, call RequestUserForm per the `purchases` skill instead.\n- save kind \"login\" creates a login for a sign-up where the user let you pick the password. The vault generates the password, and you never see it.\n- update: a contact info id with only the fields that change, or kind, id, and details. A card also takes card_number and security_code.\n- update kind \"login\" regenerates the password under page rules for a sign-up login an agent saved, only when the sign-up page rejected its password before the account exists. Never call it after sign-up succeeds, and ask the user when unsure. A login the user saved is refused because only the user changes its password.\n- delete: a contact info id from list.\nContact changes apply at once, and the result says what changed. Login secrets change only in Settings › Vault, except through update kind \"login\" above.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "save",
+              "update",
+              "delete",
+              "use_on_page"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "contact",
+              "card",
+              "login"
+            ],
+            "description": "Only this kind on list. On save, \"contact\" by default, \"card\", or \"login\". On update, \"login\" for a new generated password."
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Contact id from list for update or delete; with kind \"login\", a sign-up login an agent saved. Login id from list for use_on_page."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "On list, only entries with this exact title, such as one the user quoted."
+          },
+          "contact": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "Who or what it is for, such as \"Home\", \"Work\", or \"Mom\"."
+              },
+              "name": {
+                "type": "string"
+              },
+              "line1": {
+                "type": "string"
+              },
+              "line2": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "region": {
+                "type": "string"
+              },
+              "postal_code": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string",
+                "description": "Two-letter ISO code, such as \"US\"."
+              },
+              "phone": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "phones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "emails": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Details for save, or only changed fields for update. phones and emails hold every value, primary first."
+          },
+          "details": {
+            "type": "object"
+          },
+          "login": {
+            "type": "object",
+            "properties": {
+              "site": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The https sign-up page."
+              },
+              "username": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The email or username the account signs up with."
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Defaults to the site's host."
+              }
+            },
+            "required": [
+              "site",
+              "username"
+            ],
+            "description": "The new account for save with kind \"login\"."
+          },
+          "password": {
+            "type": "object",
+            "properties": {
+              "length": {
+                "type": "integer",
+                "minimum": 8,
+                "maximum": 64
+              },
+              "lowercase": {
+                "type": "boolean"
+              },
+              "uppercase": {
+                "type": "boolean"
+              },
+              "digits": {
+                "type": "boolean"
+              },
+              "symbols": {
+                "type": "boolean"
+              }
+            },
+            "description": "kind \"login\": sign-up password rules (defaults: length 12, all classes on)."
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "tool": "ViewCart",
+      "description": "Read the user's shopping cart, the same cart they see in the app: each item with its quantity, price, options and store, and the total. The app keeps this cart apart from any store website's cart, and it holds items from any store. When the user says \"the cart\" or \"my cart\", they mean this cart even when they name an item's store, so use this tool rather than a browser. Each line starts with its id, which UpdateCart takes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

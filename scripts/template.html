@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tool Explorer · grok-deepdive</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--bd:#2a2f3a;--tx:#e6e8ee;--mu:#8b93a5;--ac:#7aa2ff;--ok:#f08a8a;--tag:#2a3350}
+@media(prefers-color-scheme:light){:root{--bg:#f6f7f9;--panel:#fff;--panel2:#f0f2f6;--bd:#dde1e8;--tx:#1a1d24;--mu:#667085;--ac:#2f5bd8;--ok:#c0392b;--tag:#e4ebff}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--bd);padding:12px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+h1{font-size:17px;margin:0}
+#q{flex:1;min-width:240px;padding:9px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--panel);color:var(--tx);font-size:14px}
+#q:focus{outline:2px solid var(--ac)}
+.stat{color:var(--mu);font-size:12px}
+.wrap{display:flex;align-items:flex-start}
+nav{width:250px;flex:none;position:sticky;top:61px;height:calc(100vh - 61px);overflow:auto;padding:12px;border-right:1px solid var(--bd)}
+nav h4{margin:14px 6px 4px;font-size:11px;text-transform:uppercase;color:var(--mu);letter-spacing:.06em}
+nav a{display:flex;justify-content:space-between;padding:5px 8px;border-radius:6px;color:var(--tx);text-decoration:none;cursor:pointer}
+nav a:hover{background:var(--panel2)} nav a.on{background:var(--tag);color:var(--ac)}
+nav a span{color:var(--mu);font-size:12px}
+main{flex:1;padding:16px 20px;min-width:0;max-width:1100px}
+.card{background:var(--panel);border:1px solid var(--bd);border-radius:10px;margin-bottom:10px}
+.card>summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.card>summary::-webkit-details-marker{display:none}
+.card>summary:before{content:"▸";color:var(--mu)} .card[open]>summary:before{content:"▾"}
+.name{font:600 14px ui-monospace,Menlo,monospace;color:var(--ac)}
+.tag{font-size:11px;background:var(--tag);color:var(--ac);padding:1px 8px;border-radius:99px}
+.cnt{font-size:11px;color:var(--mu)}
+.sum{color:var(--mu);flex-basis:100%;margin-left:20px;font-size:13px}
+.body{padding:0 14px 14px;border-top:1px solid var(--bd)}
+.desc{white-space:pre-wrap;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{color:var(--mu);font-weight:500;font-size:12px}
+td.a{font:12px ui-monospace,Menlo,monospace;white-space:nowrap}
+td.t{color:var(--mu);font-size:12px}
+.req{color:var(--ok);font-weight:700}
+mark{background:#ffd54a66;color:inherit;border-radius:2px}
+.empty{color:var(--mu);text-align:center;padding:60px}
+.none{color:var(--mu);font-style:italic}
+.enum code{background:var(--panel2);padding:0 4px;border-radius:3px;font-size:11px;margin-right:3px}
+.btn{font-size:12px;color:var(--ac);cursor:pointer;background:none;border:0;padding:0}
+.nsd{color:var(--mu);margin:0 0 14px}
+@media(max-width:800px){nav{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔧 Tool Explorer</h1>
+  <input id="q" type="search" placeholder="Search tools, args, descriptions…  ( / to focus )" autofocus>
+  <button class="btn" id="tog">expand all</button>
+  <span class="stat" id="stat"></span>
+</header>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<script>
+const DATA = /*DATA*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ns = "", expanded = false;
+const GL = {direct:"Core", cursor:"Cursor", mcp:"MCP"};
+
+function hl(text, terms){
+  let h = esc(text);
+  for (const t of terms) if (t) h = h.replace(new RegExp("(" + esc(t).replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + ")(?![^<]*>)","ig"), "<mark>$1</mark>");
+  return h;
+}
+function score(t, terms){
+  const n = t.name.toLowerCase(), d = t.description.toLowerCase();
+  const an = t.args.map(a => a.name.toLowerCase()).join(" "), ad = t.args.map(a => a.description.toLowerCase()).join(" ");
+  let s = 0;
+  for (const w of terms){
+    let x = 0;
+    if (n === w) x = 100; else if (n.includes(w)) x = 50;
+    else if (an.includes(w)) x = 20; else if (d.includes(w)) x = 10; else if (ad.includes(w)) x = 5;
+    else if (t.namespace.toLowerCase().includes(w)) x = 3;
+    if (!x) return 0;
+    s += x;
+  }
+  return s;
+}
+function renderNav(){
+  let h = `<a data-ns="" class="${ns===""?"on":""}">All <span>${DATA.tools.length}</span></a>`;
+  for (const g of ["direct","cursor","mcp"]){
+    h += `<h4>${GL[g]}</h4>`;
+    for (const n of DATA.namespaces.filter(n => n.group===g))
+      h += `<a data-ns="${g}/${esc(n.namespace)}" class="${ns===g+"/"+n.namespace?"on":""}">${esc(n.namespace)} <span>${n.count}</span></a>`;
+  }
+  $("#nav").innerHTML = h;
+}
+function card(t, terms, open){
+  const rows = t.args.map(a => `<tr><td class="a">${hl(a.name,terms)}${a.required?' <span class="req" title="required">*</span>':""}</td>
+    <td class="t">${esc(a.type)}</td>
+    <td>${hl(a.description,terms)}${a.enum?`<div class="enum">${a.enum.map(e=>`<code>${esc(e)}</code>`).join("")}</div>`:""}${a.constraints?`<div class="t" style="color:var(--mu);font-size:11px">${esc(a.constraints)}</div>`:""}</td></tr>`).join("");
+  const first = (t.description.match(/^.+?[.!?](\s|$)/s)||[t.description])[0].trim();
+  return `<details class="card" ${open?"open":""}><summary>
+    <span class="name">${hl(t.name,terms)}</span><span class="tag">${esc(t.namespace)}</span>
+    <span class="cnt">${t.args.length} arg${t.args.length==1?"":"s"}</span>
+    <span class="sum">${hl(first.length>220?first.slice(0,219)+"…":first,terms)}</span></summary>
+    <div class="body"><div class="desc">${hl(t.description,terms)}</div>
+    ${t.args.length?`<table><thead><tr><th>Argument</th><th>Type</th><th>Description</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="none">No arguments</div>'}
+    </div></details>`;
+}
+function render(){
+  const raw = $("#q").value.trim().toLowerCase(), terms = raw.split(/\s+/).filter(Boolean);
+  let list = DATA.tools.filter(t => !ns || (t.group+"/"+t.namespace) === ns);
+  if (terms.length) list = list.map(t => [score(t,terms),t]).filter(x => x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  $("#stat").textContent = `${list.length} / ${DATA.tools.length} tools`;
+  const cur = DATA.namespaces.find(n => n.group+"/"+n.namespace === ns);
+  let h = cur && cur.description ? `<p class="nsd">${esc(cur.description)}</p>` : "";
+  h += list.length ? list.slice(0,300).map(t => card(t,terms,expanded || list.length===1)).join("") : '<div class="empty">No tools match.</div>';
+  if (list.length > 300) h += `<div class="empty">Showing first 300 — refine your search.</div>`;
+  $("#main").innerHTML = h;
+}
+$("#nav").addEventListener("click", e => { const a = e.target.closest("a"); if(!a) return; ns = a.dataset.ns; renderNav(); render(); scrollTo(0,0); });
+let to; $("#q").addEventListener("input", () => { clearTimeout(to); to = setTimeout(()=>{ render(); history.replaceState(null,"","#"+encodeURIComponent($("#q").value)); },80); });
+$("#tog").onclick = () => { expanded = !expanded; $("#tog").textContent = expanded ? "collapse all" : "expand all"; render(); };
+addEventListener("keydown", e => { if (e.key==="/" && document.activeElement!==$("#q")){ e.preventDefault(); $("#q").focus(); } });
+if (location.hash.length > 1) $("#q").value = decodeURIComponent(location.hash.slice(1));
+renderNav(); render();
+</script>
+</body>
+</html>
