@@ -71,6 +71,22 @@ json.dump(dict(namespaces=[dict(group=g, namespace=ns, description=nd, count=len
           open(f"{ROOT}/data/tools.json", "w"), indent=1, ensure_ascii=False)
 
 # Claude: one file per namespace, plus skills
+def tidy(s, defs=None):
+    """Display form of a schema: inline $ref, fold "X or null" into X, and merge string enums. source/ keeps the original."""
+    if isinstance(s, list): return [tidy(x, defs) for x in s]
+    if not isinstance(s, dict): return s
+    defs = s.get("$defs", defs)
+    if "$ref" in s: s = {**defs[s["$ref"].split("/")[-1]], **{k: v for k, v in s.items() if k != "$ref"}}
+    s = {k: ({n: tidy(v, defs) for n, v in v.items()} if k == "properties" else tidy(v, defs)) for k, v in s.items() if k != "$defs"}
+    if s.get("default", 0) is None: del s["default"]
+    if "anyOf" in s:
+        outer = {k: v for k, v in s.items() if k != "anyOf"}
+        opts = [o for o in s["anyOf"] if o.get("type") != "null"]
+        if len(opts) == 1: return {**opts[0], **outer}
+        if all(o.get("type") == "string" and ("enum" in o or "const" in o) for o in opts):
+            return dict(type="string", enum=[e for o in opts for e in o.get("enum", [o.get("const")])], **outer)
+    return s
+
 def item_enums(schema, args):
     """flatten() drops enums that sit on array items, so put them back."""
     for a in args:
@@ -88,8 +104,9 @@ for f in sorted(glob.glob(f"{SRC}/claude/*.json"), key=lambda f: (ORDER + [os.pa
     d = json.load(open(f))
     tools = []
     for t in d["tools"]:
+        schema = tidy(t["inputSchema"])
         x = dict(name=t["tool"], fullName=t["fullName"], description=t["description"],
-                 args=item_enums(t["inputSchema"], flatten(t["inputSchema"])))
+                 args=item_enums(schema, flatten(schema)))
         if t.get("skill"): x["load"] = f'Skill({{ skill: "{t["fullName"]}" }})'
         elif t["deferred"]: x["load"] = f'ToolSearch({{ query: "select:{t["fullName"]}" }})'
         tools.append(x)
@@ -138,8 +155,9 @@ for g, label in (("direct", "Core (direct) tools"), ("cursor", "Cursor namespace
     for gg, ns, nd, tools in groups:
         if gg == g: R.append(f"| `{ns}` | {len(tools)} | [docs/{g}-{ns}.md](docs/{g}-{ns}.md) |")
     R.append("")
-R += ["# Claude", "", "Deferred tools appear to Claude by name only until `ToolSearch` loads their schema. Their full descriptions and schemas, as `ToolSearch` returned them, are in `source/claude`. "
-      "Tools that are always in context have the same argument names and types, with condensed descriptions. Third-party connectors are left out.", "",
+R += ["# Claude", "", "Full tool descriptions and schemas, as Claude receives them. The raw schemas are in `source/claude`. "
+      "Deferred tools appear to Claude by name only until `ToolSearch` loads their schema. Third-party connectors are left out. "
+      "Skills show the full description Claude sees.", "",
       "| Namespace | Tools | Deferred | Doc |", "|---|--:|--:|---|"]
 for g, ns, nd, tools in claude:
     n = "" if g == "skill" else sum("load" in t for t in tools)

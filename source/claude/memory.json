@@ -6,29 +6,51 @@
    "tool": "memory_list",
    "fullName": "mcp__memory__memory_list",
    "deferred": false,
-   "description": "List memory files.",
+   "description": "List memory documents (optionally under a path prefix), sorted by path. Returns path, size, and last-updated time for each. Results are capped; use cursor to page through large stores, or narrow with path_prefix. Set include_preview=true to also get a one-line content preview per file. Use memory_read for full content.",
    "inputSchema": {
-    "type": "object",
+    "additionalProperties": false,
     "properties": {
-     "path_prefix": {
-      "type": "string"
+     "cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Path of the last entry from a previous call. Returns entries after this path. Use with the same path_prefix to page through a large directory.",
+      "title": "Cursor"
      },
      "include_preview": {
+      "description": "If true, include a one-line preview of each file's content (the frontmatter ``description:`` value, or first non-empty body line if absent). Slower — requires reading every file. Use when deciding which files to memory_read.",
+      "title": "Include Preview",
       "type": "boolean"
      },
-     "cursor": {
-      "type": "string"
+     "path_prefix": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Optional path prefix to filter results (e.g. /topics/ lists only docs under /topics/). Matching is directory-aligned: a bare prefix is treated as a directory (/topics and /topics/ are equivalent), and a file path matches nothing — use memory_read for a single file. Results are capped — narrow with a prefix or page with cursor for large stores.",
+      "title": "Path Prefix"
      }
-    }
+    },
+    "title": "MemoryListParams",
+    "type": "object"
    }
   },
   {
    "tool": "memory_read",
    "fullName": "mcp__memory__memory_read",
    "deferred": false,
-   "description": "Read one or more memory files.",
+   "description": "Read one or more memory documents. Returns each document's content and last-updated time. Pass a list of paths to read several files in a single call instead of one call per file.",
    "inputSchema": {
-    "type": "object",
+    "additionalProperties": false,
     "properties": {
      "path": {
       "anyOf": [
@@ -36,98 +58,130 @@
         "type": "string"
        },
        {
-        "type": "array",
         "items": {
          "type": "string"
-        }
+        },
+        "maxItems": 20,
+        "minItems": 1,
+        "type": "array"
        }
       ],
-      "description": "Up to 20 paths"
+      "description": "Path of the memory document to read (e.g. /topics/schedule.md), or a list of up to 20 paths to read together in one call.",
+      "title": "Path"
      }
     },
     "required": [
      "path"
-    ]
+    ],
+    "title": "MemoryReadMultiParams",
+    "type": "object"
    }
   },
   {
    "tool": "memory_write",
    "fullName": "mcp__memory__memory_write",
    "deferred": false,
-   "description": "Create or overwrite a memory file.",
+   "description": "Create or update a memory document with full content. Overwrites if the path already exists: content replaces the ENTIRE document — this is not an append or a patch. Include every existing line you intend to keep; any line you omit is deleted. Use this to save durable patterns you learn about the user — not today's specific events. Always pass if_version: the version token from your most recent memory_read or memory_write of this path, or the literal word new (without quotes) for a file that does not yet exist. The listing shows paths but not version tokens, so for any file already there you must memory_read it first. Writes with if_version=new to an existing path are rejected so you can't overwrite content you haven't seen. Both the rejection and a version conflict return the current content so you can merge and retry (for a file past 9,000 characters, its version and an instruction to read it again instead). The result includes the new version token for follow-up writes. PRIVACY: never file, for anyone, even if asked: government-ID, payment-card or financial-account numbers; immigration status; caste; a minor user's own age or date of birth; sexual history or activity; sexual, physical or other abuse; criminal history, violence or crime-victim status; suicide, self-harm or disordered eating; conduct violating Anthropic's usage policy; health or personality inferences the user did not state. Outside that list, stated health, sexual orientation, gender identity, race, ethnicity, religion, political beliefs, union membership, disability and finances follow your system prompt's privacy rules: write them as stated, in a separate write, only where those rules say a save-time consent check decides; otherwise leave them out. Omissions get no placeholder or reworded form.",
    "inputSchema": {
-    "type": "object",
+    "additionalProperties": false,
     "properties": {
-     "path": {
-      "type": "string"
-     },
      "content": {
+      "description": "Full text content to write (UTF-8). Replaces the entire document — any line you omit is deleted. Empty or whitespace-only content is rejected. Size-capped; oversized writes are rejected with the byte limit in the error.",
+      "title": "Content",
       "type": "string"
      },
      "if_version": {
-      "type": "string",
-      "description": "Version token, or new"
+      "description": "Pass the 12-character version token from your most recent memory_read or memory_write of this file. For a file that does not yet exist (not shown in the listing), pass the literal word new (without quotes). For any file already in the listing, memory_read it first to get its version token — the listing itself does not contain version tokens. Never invent a value.",
+      "title": "If Version",
+      "type": "string"
+     },
+     "path": {
+      "description": "Path of the document to create or update (e.g. /topics/schedule.md).",
+      "title": "Path",
+      "type": "string"
      }
     },
     "required": [
-     "path",
      "content",
-     "if_version"
-    ]
+     "if_version",
+     "path"
+    ],
+    "title": "MemoryWriteParams",
+    "type": "object"
    }
   },
   {
    "tool": "memory_append",
    "fullName": "mcp__memory__memory_append",
    "deferred": false,
-   "description": "Add text to the end of a file.",
+   "description": "Add text to the end of a memory document without resending its content. The appended text is placed on a new line after the existing content. Cheaper than memory_write for adding a fact to an existing file — you send only the addition. Always pass if_version: the version token from your most recent memory_read or memory_write of this path, or the literal word new (without quotes) to create the file. Appends with if_version=new to an existing path are rejected and return the current content so you can retry with its version (for a file past 9,000 characters, its version and an instruction to read it again instead). Do not append a fact the file already states — update it with memory_str_replace instead; files are size-capped, so prefer editing and condensing over repeated appends. The result includes the new version token. PRIVACY: never file, for anyone, even if asked: government-ID, payment-card or financial-account numbers; immigration status; caste; a minor user's own age or date of birth; sexual history or activity; sexual, physical or other abuse; criminal history, violence or crime-victim status; suicide, self-harm or disordered eating; conduct violating Anthropic's usage policy; health or personality inferences the user did not state. Outside that list, stated health, sexual orientation, gender identity, race, ethnicity, religion, political beliefs, union membership, disability and finances follow your system prompt's privacy rules: write them as stated, in a separate write, only where those rules say a save-time consent check decides; otherwise leave them out. Omissions get no placeholder or reworded form.",
    "inputSchema": {
-    "type": "object",
+    "additionalProperties": false,
     "properties": {
-     "path": {
-      "type": "string"
-     },
      "content": {
+      "description": "Text to add at the end of the file (UTF-8). A newline separates it from the existing content. The merged file is size-capped; oversized results are rejected with the byte limit in the error.",
+      "minLength": 1,
+      "title": "Content",
       "type": "string"
      },
      "if_version": {
+      "description": "Pass the 12-character version token from your most recent memory_read or memory_write of this file, or the literal word new (without quotes) for a file that does not yet exist. Never invent a value.",
+      "title": "If Version",
+      "type": "string"
+     },
+     "path": {
+      "description": "Path of the memory document to append to (e.g. /topics/schedule.md).",
+      "title": "Path",
       "type": "string"
      }
     },
     "required": [
-     "path",
      "content",
-     "if_version"
-    ]
+     "if_version",
+     "path"
+    ],
+    "title": "MemoryAppendParams",
+    "type": "object"
    }
   },
   {
    "tool": "memory_str_replace",
    "fullName": "mcp__memory__memory_str_replace",
    "deferred": false,
-   "description": "Replace one exact match in a file.",
+   "description": "Edit a memory document by replacing one exact text match. old_str must match the file content in exactly one place, including whitespace and newlines — zero or multiple matches are rejected (widen old_str with surrounding text until it is unique). new_str replaces it; pass an empty new_str to delete the matched text. Cheaper than memory_write for small edits — you send only the text that changes, not the whole file. Always pass if_version: the version token from your most recent memory_read or memory_write of this path; edits require one, so memory_read the file first if you do not have it. A version conflict or a failed match returns the current content so you can retry in one turn (for a file past 9,000 characters, its version and an instruction to read it again instead). The result includes the new version token for follow-up edits. PRIVACY: never file, for anyone, even if asked: government-ID, payment-card or financial-account numbers; immigration status; caste; a minor user's own age or date of birth; sexual history or activity; sexual, physical or other abuse; criminal history, violence or crime-victim status; suicide, self-harm or disordered eating; conduct violating Anthropic's usage policy; health or personality inferences the user did not state. Outside that list, stated health, sexual orientation, gender identity, race, ethnicity, religion, political beliefs, union membership, disability and finances follow your system prompt's privacy rules: write them as stated, in a separate write, only where those rules say a save-time consent check decides; otherwise leave them out. Omissions get no placeholder or reworded form.",
    "inputSchema": {
-    "type": "object",
+    "additionalProperties": false,
     "properties": {
-     "path": {
-      "type": "string"
-     },
-     "old_str": {
+     "if_version": {
+      "description": "Pass the 12-character version token from your most recent memory_read or memory_write of this file. Required — if you do not have one, memory_read the file first. Never invent a value.",
+      "title": "If Version",
       "type": "string"
      },
      "new_str": {
+      "description": "Replacement text. Pass an empty string to delete the matched text.",
+      "title": "New Str",
       "type": "string"
      },
-     "if_version": {
+     "old_str": {
+      "description": "Exact text to replace. Must match the file content in exactly one place, including whitespace and newlines — the edit is rejected on zero or multiple matches. Make it unique by including surrounding text.",
+      "minLength": 1,
+      "title": "Old Str",
+      "type": "string"
+     },
+     "path": {
+      "description": "Path of the memory document to edit (e.g. /topics/schedule.md).",
+      "title": "Path",
       "type": "string"
      }
     },
     "required": [
-     "path",
-     "old_str",
+     "if_version",
      "new_str",
-     "if_version"
-    ]
+     "old_str",
+     "path"
+    ],
+    "title": "MemoryStrReplaceParams",
+    "type": "object"
    }
   },
   {

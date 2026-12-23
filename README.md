@@ -51,7 +51,7 @@ Reference of every tool the agent can see: names, arguments, and descriptions. C
 
 # Claude
 
-Deferred tools appear to Claude by name only until `ToolSearch` loads their schema. Their full descriptions and schemas, as `ToolSearch` returned them, are in `source/claude`. Tools that are always in context have the same argument names and types, with condensed descriptions. Third-party connectors are left out.
+Full tool descriptions and schemas, as Claude receives them. The raw schemas are in `source/claude`. Deferred tools appear to Claude by name only until `ToolSearch` loads their schema. Third-party connectors are left out. Skills show the full description Claude sees.
 
 | Namespace | Tools | Deferred | Doc |
 |---|--:|--:|---|

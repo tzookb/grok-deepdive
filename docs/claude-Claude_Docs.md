@@ -7,8 +7,8 @@ Live docs that people and Claude edit together.
 | Tool | Summary |
 |---|---|
 | [`batch`](#batch) | Create a doc, or apply several operations to one doc atomically. |
-| [`guide`](#guide) | Read the docs guides by topic. |
-| [`update`](#update) | Edit a tab, rename a doc or tab, or change a stored value. |
+| [`guide`](#guide) | Docs guides: topic.instructions repeats the server instructions. |
+| [`update`](#update) | Edit a tab's contents, rename a doc or tab, or change a stored value. |
 | [`create`](#create) | Create one object in a doc: a tab, its contents, a comment, an upload record. |
 | [`delete`](#delete) | Delete a tab, a comment, or a whole doc (restorable, unlike the app's Delete). |
 | [`export`](#export) | Export one tab inline as base64: pdf, docx, html, text, markdown or notion (Notion-flavored markdown, what notion-create-pages takes). |
@@ -23,34 +23,37 @@ Create a doc, or apply several operations to one doc atomically.
 |---|---|:-:|---|
 | `batch` | any[] |  |  |
 | `container` | object |  |  |
-| `container.kind` | string | ✅ |  |
-| `container.id` | string |  |  |
 | `container.create` | object |  |  |
+| `container.id` | string |  |  |
+| `container.kind` | string | ✅ |  |
 | `opId` | string |  |  |
 | `verbose` | boolean |  |  |
 
 ## guide
 
-Read the docs guides by topic.
+Docs guides: topic.instructions repeats the server instructions. Read it only if your client dropped them. Also topic.<name>, refusal.<code>. After a doc's birth → ["topic.index"]. How to share, export or find a doc; Projects → ["topic.sharing"].
 
 | Arg | Type | Req | Description |
 |---|---|:-:|---|
-| `items` | any[] |  |  |
+| `items` | any[] |  | topic.<name> (instructions, index, editing, tabs, comments, charts, chart-definition, diagram, uploads, sharing, skill) or refusal.<code>; several per call is fine. |
 
 ## update
 
-Edit a tab, rename a doc or tab, or change a stored value.
+Edit a tab's contents, rename a doc or tab, or change a stored value. Rename a doc only when asked to, not to change a link's text. It may be one the given doc links to: read its tabs' text to see links.
 
 | Arg | Type | Req | Description |
 |---|---|:-:|---|
-| `ref` | object | ✅ |  |
-| `ref.object` | string (enum) | ✅ |  Values: `project`, `file`, `node`, `utterance`, `enum`. |
-| `ref.id` | string | ✅ |  |
-| `payload` | object \| string | ✅ |  |
+| `answering` | string |  |  _(maxLength=64)_ |
 | `container` | object |  |  |
-| `answering` | string |  |  |
+| `container.id` | string | ✅ |  |
+| `container.kind` | string | ✅ |  |
+| `container.version` | string |  |  |
 | `engine` | string |  |  |
 | `opId` | string |  |  |
+| `payload` | object \| string | ✅ |  |
+| `ref` | object | ✅ |  |
+| `ref.id` | string | ✅ |  |
+| `ref.object` | string (enum) | ✅ |  Values: `project`, `file`, `node`, `utterance`, `enum`. |
 | `verbose` | boolean |  |  |
 
 ## create

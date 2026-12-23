@@ -8,27 +8,26 @@
    "deferred": false,
    "description": "Create a doc, or apply several operations to one doc atomically.",
    "inputSchema": {
-    "type": "object",
     "properties": {
      "batch": {
       "type": "array"
      },
      "container": {
-      "type": "object",
       "properties": {
-       "kind": {
-        "type": "string"
+       "create": {
+        "type": "object"
        },
        "id": {
         "type": "string"
        },
-       "create": {
-        "type": "object"
+       "kind": {
+        "type": "string"
        }
       },
       "required": [
        "kind"
-      ]
+      ],
+      "type": "object"
      },
      "opId": {
       "type": "string"
@@ -36,52 +35,59 @@
      "verbose": {
       "type": "boolean"
      }
-    }
+    },
+    "type": "object"
    }
   },
   {
    "tool": "guide",
    "fullName": "mcp__Claude_Docs__guide",
    "deferred": false,
-   "description": "Read the docs guides by topic.",
+   "description": "Docs guides: topic.instructions repeats the server instructions. Read it only if your client dropped them. Also topic.<name>, refusal.<code>. After a doc's birth → [\"topic.index\"]. How to share, export or find a doc; Projects → [\"topic.sharing\"].",
    "inputSchema": {
-    "type": "object",
     "properties": {
      "items": {
+      "description": "topic.<name> (instructions, index, editing, tabs, comments, charts, chart-definition, diagram, uploads, sharing, skill) or refusal.<code>; several per call is fine.",
       "type": "array"
      }
-    }
+    },
+    "type": "object"
    }
   },
   {
    "tool": "update",
    "fullName": "mcp__Claude_Docs__update",
    "deferred": false,
-   "description": "Edit a tab, rename a doc or tab, or change a stored value.",
+   "description": "Edit a tab's contents, rename a doc or tab, or change a stored value. Rename a doc only when asked to, not to change a link's text. It may be one the given doc links to: read its tabs' text to see links.",
    "inputSchema": {
-    "type": "object",
     "properties": {
-     "ref": {
-      "type": "object",
+     "answering": {
+      "maxLength": 64,
+      "type": "string"
+     },
+     "container": {
       "properties": {
-       "object": {
-        "type": "string",
-        "enum": [
-         "project",
-         "file",
-         "node",
-         "utterance",
-         "enum"
-        ]
-       },
        "id": {
+        "type": "string"
+       },
+       "kind": {
+        "type": "string"
+       },
+       "version": {
         "type": "string"
        }
       },
       "required": [
-       "object",
+       "kind",
        "id"
-      ]
+      ],
+      "type": "object"
+     },
+     "engine": {
+      "type": "string"
+     },
+     "opId": {
+      "type": "string"
      },
      "payload": {
       "anyOf": [
@@ -93,17 +99,27 @@
        }
       ]
      },
-     "container": {
+     "ref": {
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "object": {
+        "enum": [
+         "project",
+         "file",
+         "node",
+         "utterance",
+         "enum"
+        ],
+        "type": "string"
+       }
+      },
+      "required": [
+       "object",
+       "id"
+      ],
       "type": "object"
-     },
-     "answering": {
-      "type": "string"
-     },
-     "engine": {
-      "type": "string"
-     },
-     "opId": {
-      "type": "string"
      },
      "verbose": {
       "type": "boolean"
@@ -112,7 +128,8 @@
     "required": [
      "ref",
      "payload"
-    ]
+    ],
+    "type": "object"
    }
   },
   {
