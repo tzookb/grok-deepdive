@@ -1,10 +1,14 @@
 # grok-deepdive
 
-Reference of every tool the agent can see: names, arguments, and descriptions.
+Reference of every tool the agent can see: names, arguments, and descriptions. Covers Grok Bot and Claude.
 
 👉 **Browse & search:** open [`index.html`](index.html) (self-contained, works offline; also deployable on GitHub Pages).
 
-**508 tools across 24 namespaces.**
+**Grok Bot: 508 tools across 24 namespaces.**
+
+**Claude: 204 tools and 27 skills across 11 namespaces.**
+
+# Grok Bot
 
 ## Core (direct) tools
 
@@ -45,12 +49,31 @@ Reference of every tool the agent can see: names, arguments, and descriptions.
 | `x-drafts` | 2 | [docs/mcp-x-drafts.md](docs/mcp-x-drafts.md) |
 | `x` | 13 | [docs/mcp-x.md](docs/mcp-x.md) |
 
+# Claude
+
+Full tool descriptions and schemas, as Claude receives them. The raw schemas are in `source/claude`. Deferred tools appear to Claude by name only until `ToolSearch` loads their schema. Third-party connectors are left out. Skills show the full description Claude sees.
+
+| Namespace | Tools | Deferred | Doc |
+|---|--:|--:|---|
+| `core` | 44 | 19 | [docs/claude-core.md](docs/claude-core.md) |
+| `claude_ai` | 15 | 1 | [docs/claude-claude_ai.md](docs/claude-claude_ai.md) |
+| `Claude_Docs` | 8 | 5 | [docs/claude-Claude_Docs.md](docs/claude-Claude_Docs.md) |
+| `claude-artifacts` | 58 | 49 | [docs/claude-claude-artifacts.md](docs/claude-claude-artifacts.md) |
+| `claude-code-remote` | 14 | 8 | [docs/claude-claude-code-remote.md](docs/claude-claude-code-remote.md) |
+| `claude-in-chrome` | 20 | 20 | [docs/claude-claude-in-chrome.md](docs/claude-claude-in-chrome.md) |
+| `memory` | 6 | 1 | [docs/claude-memory.md](docs/claude-memory.md) |
+| `remote-browser` | 22 | 1 | [docs/claude-remote-browser.md](docs/claude-remote-browser.md) |
+| `visualize` | 2 | 0 | [docs/claude-visualize.md](docs/claude-visualize.md) |
+| `widgets` | 15 | 0 | [docs/claude-widgets.md](docs/claude-widgets.md) |
+| `skills` | 27 |  | [docs/claude-skills.md](docs/claude-skills.md) |
+
 ## Layout
 
 ```
 index.html      searchable viewer (data embedded)
 docs/           one markdown file per namespace
-data/tools.json normalized flat data
+data/tools.json normalized flat data (Grok Bot)
+data/claude.json normalized flat data (Claude)
 source/         raw schema dumps
 scripts/build.py regenerates docs, data and index.html
 ```

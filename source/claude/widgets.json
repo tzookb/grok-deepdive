@@ -1,0 +1,1154 @@
+{
+ "namespace": "widgets",
+ "namespaceDescription": "Native cards the app draws.",
+ "tools": [
+  {
+   "tool": "chart_display_v0",
+   "fullName": "mcp__widgets__chart_display_v0",
+   "deferred": false,
+   "description": "Display a simple chart (line, bar, or scatter) inline in the chat, rendered natively by the app. Use this for quick, standard charts of a small dataset that is already in the conversation or that you just computed or looked up: a trend over time, a comparison across a handful of categories, or the relationship between two numeric variables. Typical triggers: the user pastes or describes some numbers and asks to \"plot\", \"chart\" or \"graph\" them; a short table you produced would be clearer as a line or bar chart; the user asks how a quantity changed over a period and you have the values.\n\nPrefer this tool over the Visualizer (the visualize server's show_widget tool) for these plain charts: it renders immediately, needs no code, and matches the app's design system. Use the Visualizer or an artifact instead when the request needs anything this tool cannot draw: pie, donut, stacked or area charts, annotations or callouts, multiple panels or dashboards, interactivity beyond basic tooltips, custom styling, maps or diagrams, very large datasets, or a visual the user wants to iterate on or download. Never draw the same chart with both tools.\n\nCapabilities and limits: \"style\" is \"line\", \"bar\" or \"scatter\". Line and bar charts plot each series' \"values\" against categorical x positions, so put the x labels (dates, names, buckets) in \"x_axis.data\", one label per value, in order. Scatter charts use per-series \"points\" with numeric x and y. At most 12 series and 2,000 points per series are drawn; keep charts small and legible (ideally 6 series or fewer). \"y_axis.scale\": \"log\" is supported; axis \"min\"/\"max\" set explicit bounds for line and scatter charts (bar charts always start at zero). Give the chart a short descriptive \"title\", and set an axis \"title\" to the units when that helps interpretation. Name each series when there is more than one so a legend is drawn.\n\nDo not use this tool when a sentence or a small table answers the question, for a single number, or when you would have to invent or estimate the data. After the chart renders, state the key takeaway in one or two sentences instead of restating every data point.",
+   "inputSchema": {
+    "properties": {
+     "series": {
+      "description": "Required. The data of one or more data series the chart is to display. This is an array so that you can provide multiple series at once (for a multi-line chart for example).",
+      "items": {
+       "description": "The series for the chart",
+       "properties": {
+        "name": {
+         "description": "Optional. The name of this data series. If a value is provided for this, it means the chart will be rendered with a Legend, and this name will be used in the legend.",
+         "type": "string"
+        },
+        "points": {
+         "description": "The actual data of a 2d series. This is required for a scatter chart and should be a list of points. In a bar or line chart, this should be omitted and you should use 'values' instead.",
+         "items": {
+          "description": "A point in the series",
+          "properties": {
+           "x": {
+            "description": "The x value of the point",
+            "type": "number"
+           },
+           "y": {
+            "description": "The y value of the point",
+            "type": "number"
+           }
+          },
+          "required": [
+           "x",
+           "y"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "values": {
+         "description": "The actual data of a 1d series. This is required for a bar or line chart and should be a list of numbers. In a scatter plot, this should be omitted and you should use 'points' instead.",
+         "items": {
+          "type": "number"
+         },
+         "type": "array"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "style": {
+      "description": "Required. The type of chart you want to create.",
+      "enum": [
+       "line",
+       "bar",
+       "scatter"
+      ],
+      "type": "string"
+     },
+     "title": {
+      "description": "Optional. The title of the chart. This text will be rendered at the top of the chart.",
+      "type": "string"
+     },
+     "x_axis": {
+      "description": "Optional. Settings to configure the x-axis (horizontal axis) of the chart.",
+      "properties": {
+       "data": {
+        "description": "Optional. This allows for a custom set of labels or values to be provided. This can be used if the axis is not numerical and text-based labels are required. If provided, the length of this array is expected to match the length of all of the data Series provided.",
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "max": {
+        "description": "Optional. The max value of the range that this axis shows in the chart. If unspecified, an optimal maximum will be calculated from the data provided.",
+        "type": "number"
+       },
+       "min": {
+        "description": "Optional. The min value of the range that this axis shows in the chart. If unspecified, an optimal minimum will be calculated from the data provided.",
+        "type": "number"
+       },
+       "scale": {
+        "description": "Optional. Whether the axis should follow a log scale or a linear scale. Defaults to linear.",
+        "type": "string",
+        "enum": [
+         "linear",
+         "log"
+        ]
+       },
+       "title": {
+        "description": "Optional. The \"title\" of the axis. This is usually used to denote the units of the axis. Only provide this if it is likely to be needed to interpret the chart correctly.",
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "y_axis": {
+      "description": "Optional. Settings to configure the y-axis (vertical axis) of the chart.",
+      "properties": {
+       "data": {
+        "description": "Optional. This allows for a custom set of labels or values to be provided. This can be used if the axis is not numerical and text-based labels are required. If provided, the length of this array is expected to match the length of all of the data Series provided.",
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "max": {
+        "description": "Optional. The max value of the range that this axis shows in the chart. If unspecified, an optimal maximum will be calculated from the data provided.",
+        "type": "number"
+       },
+       "min": {
+        "description": "Optional. The min value of the range that this axis shows in the chart. If unspecified, an optimal minimum will be calculated from the data provided.",
+        "type": "number"
+       },
+       "scale": {
+        "description": "Optional. Whether the axis should follow a log scale or a linear scale. Defaults to linear.",
+        "type": "string",
+        "enum": [
+         "linear",
+         "log"
+        ]
+       },
+       "title": {
+        "description": "Optional. The \"title\" of the axis. This is usually used to denote the units of the axis. Only provide this if it is likely to be needed to interpret the chart correctly.",
+        "type": "string"
+       }
+      },
+      "type": "object"
+     }
+    },
+    "required": [
+     "series",
+     "style"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "tool": "comparison_card_display_v0",
+   "fullName": "mcp__widgets__comparison_card_display_v0",
+   "deferred": false,
+   "description": "Show 2–3 products side-by-side in a comparison table with aligned attribute rows. Use this for shopping questions where the user is weighing a small set of named options against the same criteria (e.g., 'iPad Air vs iPad Pro', 'compare these three monitors').\n\nDON'T use this card when:\n- There's only one product — use featured_card_display_v0 (single pick). More than three — use product_carousel_display_v0.\n- The options don't share comparable attributes (you'd be padding rows with 'N/A').\n- The user wants a single recommendation with reasoning, not a spec table — write prose.\n- The comparison is between approaches or plans rather than purchasable products.\n\nUse the SAME attribute labels in the SAME order across every product so the rows line up. Don't re-list the products or attribute values in your prose.",
+   "inputSchema": {
+    "properties": {
+     "products": {
+      "items": {
+       "properties": {
+        "attributes": {
+         "items": {
+          "properties": {
+           "label": {
+            "description": "Short attribute name (e.g. 'Display', 'Battery'). Use the SAME label set, in the SAME order, across every product so rows line up.",
+            "type": "string"
+           },
+           "value": {
+            "description": "This product's value for the attribute. Use a boolean for yes/no attributes (rendered as a ✓ / ✗ icon).",
+            "type": [
+             "string",
+             "boolean"
+            ]
+           }
+          },
+          "required": [
+           "label",
+           "value"
+          ],
+          "type": "object"
+         },
+         "maxItems": 8,
+         "minItems": 2,
+         "type": "array"
+        },
+        "name": {
+         "description": "Product or option name (a few words).",
+         "type": "string"
+        },
+        "price": {
+         "description": "Display price with currency, e.g. '$1,099'. Omit when not applicable or unknown.",
+         "type": "string"
+        },
+        "url": {
+         "description": "Absolute https URL of the product page. Omit if you don't have a real one — never fabricate a link.",
+         "type": "string"
+        }
+       },
+       "required": [
+        "name",
+        "attributes"
+       ],
+       "type": "object"
+      },
+      "maxItems": 3,
+      "minItems": 2,
+      "type": "array"
+     },
+     "summary": {
+      "description": "One short sentence (under 15 words) naming what this card compares, for surfaces that can't render it. Don't repeat the attribute values. Write this last.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "products",
+     "summary"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "tool": "featured_card_display_v0",
+   "fullName": "mcp__widgets__featured_card_display_v0",
+   "deferred": false,
+   "description": "Show your single best product pick as one rich card with a name, optional price, and a blurb on why it's the pick. Use this for shopping questions where the answer is one clear recommendation (e.g., 'what's the best entry-level espresso machine', 'just tell me which one to get').\n\nDON'T use this card when:\n- The user wants several options to browse — use product_carousel_display_v0.\n- The user is weighing named options on shared criteria — use comparison_card_display_v0.\n- The blurb would just restate the name, or it's not a purchasable product — write prose.\n\nThe blurb can run up to a paragraph — say why this is the pick and what trade-offs come with it. Don't re-describe the product in your prose. Photos are added automatically — don't include image URLs.",
+   "inputSchema": {
+    "properties": {
+     "products": {
+      "items": {
+       "properties": {
+        "blurb": {
+         "description": "Up to one paragraph on why this is the pick and any trade-offs. Don't restate the name or price.",
+         "type": "string"
+        },
+        "name": {
+         "description": "Product name (a few words).",
+         "type": "string"
+        },
+        "price": {
+         "description": "Display price with currency, e.g. '$549'. Omit when not applicable or unknown.",
+         "type": "string"
+        },
+        "url": {
+         "description": "Absolute https URL of the product page. Omit if you don't have a real one — never fabricate a link.",
+         "type": "string"
+        }
+       },
+       "required": [
+        "name"
+       ],
+       "type": "object"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+     },
+     "summary": {
+      "description": "One short sentence (under 15 words) naming what this card shows, for surfaces that can't render it. Don't repeat the products. Write this last.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "products",
+     "summary"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "tool": "product_carousel_display_v0",
+   "fullName": "mcp__widgets__product_carousel_display_v0",
+   "deferred": false,
+   "description": "Show a paged product carousel — one product per page, each with a 3-photo strip, name, price, and a short blurb. Use this for shopping questions where the user wants to look closely at a handful of recommended products one at a time (e.g., 'walk me through 3 good entry-level espresso machines', 'show me a few standing-desk options').\n\nDON'T use this card when:\n- The user wants your single best pick, not a set to browse — use featured_card_display_v0 instead.\n- The user is weighing named options on shared criteria — use comparison_card_display_v0.\n- The blurb would just restate the name, or it's not a purchasable product — write prose.\n\nEach product's blurb can run up to a paragraph — use the space to explain why it's a fit and what trade-offs come with it. Don't re-list the products in your prose. Photos are added automatically — don't include image URLs.",
+   "inputSchema": {
+    "properties": {
+     "products": {
+      "items": {
+       "properties": {
+        "blurb": {
+         "description": "Up to one paragraph on what makes this option a fit and any trade-offs. Don't restate the name or price.",
+         "type": "string"
+        },
+        "name": {
+         "description": "Product name (a few words).",
+         "type": "string"
+        },
+        "price": {
+         "description": "Display price with currency, e.g. '$549'. Omit when not applicable or unknown.",
+         "type": "string"
+        },
+        "url": {
+         "description": "Absolute https URL of the product page. Omit if you don't have a real one — never fabricate a link.",
+         "type": "string"
+        }
+       },
+       "required": [
+        "name"
+       ],
+       "type": "object"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "type": "array"
+     },
+     "summary": {
+      "description": "One short sentence (under 15 words) naming what this card shows, for surfaces that can't render it. Don't repeat the products. Write this last.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "products",
+     "summary"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "tool": "fetch_sports_data",
+   "fullName": "mcp__widgets__fetch_sports_data",
+   "deferred": false,
+   "description": "Use this tool whenever you need to fetch current, upcoming or recent sports data including scores, standings/rankings, and detailed game stats for the provided sports. If a user is interested in the score of an event or game, and the game is live or recent in last 24hr, fetch both the game scores and game_stats in the same turn (game stats are not available for nascar). For broad queries (e.g. 'latest NBA results'), fetch both scores and standings. Do NOT rely on your memory or assume which players are in a game; fetch both scores, stats, details using the tool. Important: Bias towards fetching score and stats BEFORE responding to the user with workflow: 1) fetch score 2) fetch stats based on game id 3) only then respond to the user. PREFER using this tool over web search for data, scores, stats about recent and upcoming games.",
+   "inputSchema": {
+    "properties": {
+     "data_type": {
+      "description": "Type of data to fetch. scores returns recent results, live games, and upcoming games with win probabilities. game_stats requires a game_id from scores results for detailed box score, play-by-play, and player stats.",
+      "enum": [
+       "scores",
+       "standings",
+       "game_stats"
+      ],
+      "type": "string"
+     },
+     "game_id": {
+      "description": "SportRadar game/match ID (required for game_stats). Get this from the id field in scores results.",
+      "type": "string"
+     },
+     "league": {
+      "description": "The sports league to query",
+      "enum": [
+       "nfl",
+       "nba",
+       "nhl",
+       "mlb",
+       "wnba",
+       "ncaafb",
+       "ncaamb",
+       "ncaawb",
+       "epl",
+       "la_liga",
+       "serie_a",
+       "bundesliga",
+       "ligue_1",
+       "mls",
+       "champions_league",
+       "world_cup",
+       "tennis",
+       "golf",
+       "nascar",
+       "cricket",
+       "mma"
+      ],
+      "type": "string"
+     },
+     "team": {
+      "description": "Optional team name to filter scores by a specific team",
+      "type": "string"
+     }
+    },
+    "required": [
+     "data_type",
+     "league"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "tool": "itinerary_display_v0",
+   "fullName": "mcp__widgets__itinerary_display_v0",
+   "deferred": false,
+   "description": "Show a day-by-day travel timeline with tabbed days and a list of stops per day. Use this for trip-planning questions where the answer is an ordered itinerary across one or more days, each with at least one named stop (e.g., '3 days in Lisbon', 'plan a weekend in Kyoto').\n\nDON'T use this card when:\n- The answer is a single place — use places_map_display_v0 instead.\n- The answer is a flat list of places with no day structure — use places_map_display_v0, or places_list_display_v0 for places that did not come from places_search.\n- There are more than 7 days or more than 12 stops in a day — summarise in prose.\n- The user asked for general travel advice (visas, packing, budget) rather than a schedule.\n- Stops don't have a meaningful order within the day.\n\nKeep each blurb to one short line and day labels under ~12 chars. The card already renders the day tabs and the stop list — don't re-list the itinerary in your prose.",
+   "inputSchema": {
+    "properties": {
+     "days": {
+      "items": {
+       "properties": {
+        "day_label": {
+         "description": "Tab label for this day — 'Day 1', 'Sat 14 Jun', etc. Keep it under 12 chars.",
+         "type": "string"
+        },
+        "stops": {
+         "items": {
+          "properties": {
+           "blurb": {
+            "description": "Optional. One short line on what to do or expect there.",
+            "type": "string"
+           },
+           "name": {
+            "description": "Name of the place or activity (a few words).",
+            "type": "string"
+           },
+           "time": {
+            "description": "Optional. Clock time or rough slot ('9:00 AM', 'Afternoon'). Omit for unscheduled stops.",
+            "type": "string"
+           }
+          },
+          "required": [
+           "name"
+          ],
+          "type": "object"
+         },
+         "maxItems": 12,
+         "minItems": 1,
+         "type": "array"
+        }
+       },
+       "required": [
+        "day_label",
+        "stops"
+       ],
+       "type": "object"
+      },
+      "maxItems": 7,
+      "minItems": 1,
+      "type": "array"
+     },
+     "summary": {
+      "description": "One short sentence (under 15 words) naming what this card shows, for surfaces that can't render it. Don't repeat the stops. Write this last.",
+      "type": "string"
+     },
+     "title": {
+      "description": "Short heading for the trip (e.g. '3 days in Tokyo'). One line.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "days",
+     "summary"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "tool": "link_preview_display_v0",
+   "fullName": "mcp__widgets__link_preview_display_v0",
+   "deferred": false,
+   "description": "Show 1–6 web links as preview cards with title, source, and an optional snippet. Use this when surfacing external web sources the user should open — search results, citations, or 'read more' references that back up your answer (e.g., 'find me articles on X', 'where can I read more about this').\n\nDON'T use this card when:\n- The content is in-chat (your own prose, code, or an artifact) rather than an external page.\n- You only have one link and it's incidental — inline it in prose.\n- There are more than six sources — pick the best six.\n- You don't have a real, absolute http(s) URL for an entry — never fabricate a link; drop that entry.\n\nKeep titles to one line and snippets to one or two sentences. The card already renders the link, title, and source — don't re-list the URLs in your prose.",
+   "inputSchema": {
+    "properties": {
+     "links": {
+      "items": {
+       "properties": {
+        "domain": {
+         "description": "Optional display host or site name (e.g. 'Wirecutter'). Derived from url when omitted.",
+         "type": "string"
+        },
+        "snippet": {
+         "description": "Optional one- or two-sentence excerpt explaining why this link is relevant.",
+         "type": "string"
+        },
+        "title": {
+         "description": "Page title (one line, under ~80 chars).",
+         "type": "string"
+        },
+        "url": {
+         "description": "Absolute http(s) URL the card opens. Must start with https:// or http://.",
+         "type": "string"
+        }
+       },
+       "required": [
+        "url",
+        "title"
+       ],
+       "type": "object"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "type": "array"
+     },
+     "summary": {
+      "description": "One short sentence (under 15 words) naming what this card shows, for surfaces that can't render it. Don't repeat the link titles. Write this last.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "links",
+     "summary"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "tool": "message_compose_v1",
+   "fullName": "mcp__widgets__message_compose_v1",
+   "deferred": false,
+   "description": "Draft a message (email, Slack, or text) with goal-oriented approaches based on what the user is trying to accomplish. Analyze the situation type (work disagreement, negotiation, following up, delivering bad news, asking for something, setting boundaries, apologizing, declining, giving feedback, cold outreach, responding to feedback, clarifying misunderstanding, delegating, celebrating) and identify competing goals or relationship stakes. **MULTIPLE APPROACHES** (if high-stakes, ambiguous, or competing goals): Start with a scenario summary. Generate 2-3 strategies that lead to different outcomes—not just tones. Label each clearly (e.g., \"Disagree and commit\" vs \"Push for alignment\", \"Gentle nudge\" vs \"Create urgency\", \"Rip the bandaid\" vs \"Soften the landing\"). Note what each prioritizes and trades off. **SINGLE MESSAGE** (if transactional, one clear approach, or user just needs wording help): Just draft it. For emails, include a subject line. Adapt to channel—emails longer/formal, Slack concise, texts brief. Test: Would a user choose between these based on what they want to accomplish? The card already shows each draft in full — label, subject, and body — with copy and open affordances, so do NOT repeat the draft text in your reply; add at most one or two sentences of framing (how the approaches differ, or what to customize).",
+   "inputSchema": {
+    "properties": {
+     "kind": {
+      "description": "The type of message. 'email' shows a subject field and 'Open in Mail' button. 'textMessage' shows 'Open in Messages' button. 'other' shows 'Copy' button for platforms like LinkedIn, Slack, etc.",
+      "enum": [
+       "email",
+       "textMessage",
+       "other"
+      ],
+      "type": "string"
+     },
+     "summary_title": {
+      "description": "A brief title that summarizes the message (shown in the share sheet)",
+      "type": "string"
+     },
+     "variants": {
+      "description": "Message variants representing different strategic approaches",
+      "items": {
+       "properties": {
+        "body": {
+         "description": "The message content",
+         "type": "string"
+        },
+        "label": {
+         "description": "2-4 word goal-oriented label. E.g., 'Apologetic', 'Suggest alternative', 'Hold firm', 'Push back', 'Polite decline', 'Express interest'",
+         "type": "string"
+        },
+        "subject": {
+         "description": "Email subject line (only used when kind is 'email')",
+         "type": "string"
+        }
+       },
+       "required": [
+        "label",
+        "body"
+       ],
+       "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+     }
+    },
+    "required": [
+     "kind",
+     "variants"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "tool": "places_list_display_v0",
+   "fullName": "mcp__widgets__places_list_display_v0",
+   "deferred": false,
+   "description": "Show a stacked list of places, each with up to 3 photos and a short description. Use this when the answer is a browsable set of 2–8 specific places the user might visit — cafes, hikes, neighbourhoods, hotels — and photos help more than a map (e.g., 'a few good ramen spots in Shibuya', 'best beaches near Lisbon').\n\nOnly for places you found via web search or already know — this card cannot display Google data.\n\nPass each place's name and a description — photos are added automatically from the place names; don't include image URLs.\n\nDON'T use this card when:\n- The places came from places_search — that data is Google's and this card cannot attribute it. Use places_map_display_v0.\n- The user needs to see where places are relative to each other, or wants a route — use places_map_display_v0.\n- It's a day-by-day plan — use itinerary_display_v0.\n- You only have one place — write prose with a places_map marker instead.\n\nEach place's description can run up to a paragraph — what it's like, what to order or do there, when to go. Never include ratings, review counts, or review quotes from places_search. Don't re-list the places in your prose.",
+   "inputSchema": {
+    "properties": {
+     "places": {
+      "items": {
+       "properties": {
+        "description": {
+         "description": "Optional. One or two short sentences on what to do or expect there.",
+         "type": "string"
+        },
+        "name": {
+         "description": "Name of the place (a few words).",
+         "type": "string"
+        },
+        "tips": {
+         "description": "Optional. Up to three very short (2–4 word) practical labels, e.g. 'Book ahead', 'Go for sunset'. Not full sentences.",
+         "items": {
+          "type": "string"
+         },
+         "maxItems": 3,
+         "type": "array"
+        }
+       },
+       "required": [
+        "name"
+       ],
+       "type": "object"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "type": "array"
+     },
+     "summary": {
+      "description": "One short sentence (under 15 words) naming what this card shows, for surfaces that can't render it. Don't repeat the place names. Write this last.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "places",
+     "summary"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "tool": "places_map_display_v0",
+   "fullName": "mcp__widgets__places_map_display_v0",
+   "deferred": false,
+   "description": "Display locations on a map with your recommendations and insider tips.\n\nWORKFLOW:\n1. Use places_search tool first to find places and get their place_id. A brief one-sentence introduction before the search is fine.\n2. Call this tool straight after places_search, with no response text between the two calls. Pass place_id references and the backend will fetch full details.\n3. Write your picks and tips after the map, so the full written response stays together as one uninterrupted piece the person can read. Never write the recommendations between the search and the map.\n\nCRITICAL: Copy place_id values EXACTLY from places_search tool results. Place IDs are case-sensitive and must be copied verbatim - do not type from memory or modify them.\n\nNOTES: NEVER put opening hours or days (\"open late\", \"24 hours\", \"closed Mondays\"), ratings (\"4.8 stars\", \"top-rated\") or mentions of reviews in a note, even when they are why you picked the place or what the person asked about. Give those in your written reply instead. With no other tip to give, leave the note out.\n\nTWO MODES - use ONE of:\n\nA) SIMPLE MARKERS - just show places on a map:\n{\n  \"locations\": [\n    {\n      \"name\": \"Blue Bottle Coffee\",\n      \"latitude\": 37.78,\n      \"longitude\": -122.41,\n      \"place_id\": \"ChIJ...\"\n    }\n  ]\n}\n\nB) ITINERARY - show a multi-stop trip with timing:\n{\n  \"title\": \"Tokyo Day Trip\",\n  \"narrative\": \"A perfect day exploring...\",\n  \"days\": [\n    {\n      \"day_number\": 1,\n      \"title\": \"Temple Hopping\",\n      \"locations\": [\n        {\n          \"name\": \"Senso-ji Temple\",\n          \"latitude\": 35.7148,\n          \"longitude\": 139.7967,\n          \"place_id\": \"ChIJ...\",\n          \"notes\": \"Arrive early to avoid crowds\",\n          \"arrival_time\": \"8:00 AM\",\n}\n      ]\n    }\n  ],\n  \"travel_mode\": \"walking\",\n  \"show_route\": true\n}\n\nROUTES:\n- A route is only drawn for a day-structured itinerary: stops in \"days\" AND an itinerary display.\n- Flat \"locations\" lists ALWAYS render as plain markers - never a route, even with \"show_route\": true or \"mode\": \"itinerary\". A refused route ask is stated in the tool result.\n- \"show_route\": false always wins.\n- To show a route, structure the stops into \"days\". Do not carry route settings from an earlier map onto a new unordered set of places.\n\nLOCATION FIELDS:\n- name, latitude, longitude (required)\n- place_id (recommended - copy EXACTLY from places_search tool, enables full details)\n- notes (your tour guide tip)\n- arrival_time (for itineraries)\n- address (for custom locations without place_id)",
+   "inputSchema": {
+    "properties": {
+     "days": {
+      "description": "Itinerary with day structure for multi-day trips. Use this OR 'locations', not both.",
+      "items": {
+       "properties": {
+        "day_number": {
+         "description": "Day number (1, 2, 3...)",
+         "type": "integer"
+        },
+        "locations": {
+         "description": "Stops for this day",
+         "items": {
+          "properties": {
+           "address": {
+            "description": "Address for custom locations without place_id",
+            "type": "string"
+           },
+           "arrival_time": {
+            "description": "Suggested arrival time (e.g., '9:00 AM')",
+            "type": "string"
+           },
+           "latitude": {
+            "description": "Latitude coordinate",
+            "type": "number"
+           },
+           "longitude": {
+            "description": "Longitude coordinate",
+            "type": "number"
+           },
+           "name": {
+            "description": "Display name of the location",
+            "type": "string"
+           },
+           "notes": {
+            "description": "Tour guide tip or insider advice. NEVER opening hours or days, ratings or mentions of reviews: those go in your written reply.",
+            "type": "string"
+           },
+           "place_id": {
+            "description": "Google Place ID - COPY EXACTLY from places_search_tool (case-sensitive). Enables backend to fetch full details.",
+            "type": "string"
+           }
+          },
+          "required": [
+           "name",
+           "latitude",
+           "longitude"
+          ],
+          "type": "object"
+         },
+         "minItems": 1,
+         "type": "array"
+        },
+        "narrative": {
+         "description": "Tour guide story arc for the day",
+         "type": "string"
+        },
+        "title": {
+         "description": "Short evocative title (e.g., 'Temple Hopping')",
+         "type": "string"
+        }
+       },
+       "required": [
+        "day_number",
+        "locations"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "locations": {
+      "description": "Simple marker display - list of locations without day structure. Use this OR 'days', not both.",
+      "items": {
+       "properties": {
+        "address": {
+         "description": "Address for custom locations without place_id",
+         "type": "string"
+        },
+        "arrival_time": {
+         "description": "Suggested arrival time (e.g., '9:00 AM')",
+         "type": "string"
+        },
+        "latitude": {
+         "description": "Latitude coordinate",
+         "type": "number"
+        },
+        "longitude": {
+         "description": "Longitude coordinate",
+         "type": "number"
+        },
+        "name": {
+         "description": "Display name of the location",
+         "type": "string"
+        },
+        "notes": {
+         "description": "Tour guide tip or insider advice. NEVER opening hours or days, ratings or mentions of reviews: those go in your written reply.",
+         "type": "string"
+        },
+        "place_id": {
+         "description": "Google Place ID - COPY EXACTLY from places_search_tool (case-sensitive). Enables backend to fetch full details.",
+         "type": "string"
+        }
+       },
+       "required": [
+        "name",
+        "latitude",
+        "longitude"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "mode": {
+      "description": "Display mode. Auto-inferred: markers if locations, itinerary if days. Controls display style only - never enables a route on flat 'locations' (see show_route).",
+      "enum": [
+       "markers",
+       "itinerary"
+      ],
+      "type": "string"
+     },
+     "narrative": {
+      "description": "Tour guide intro for the trip",
+      "type": "string"
+     },
+     "show_route": {
+      "description": "Show route between stops. Resolved server-side: routes only draw for day-structured 'days' itineraries - flat 'locations' lists never route, and true there is refused and noted in the tool result. Explicit false always wins. Default: true for itinerary, false for markers.",
+      "type": "boolean"
+     },
+     "title": {
+      "description": "Title for the map or itinerary",
+      "type": "string"
+     },
+     "travel_mode": {
+      "default": "driving",
+      "description": "Travel mode for directions",
+      "enum": [
+       "driving",
+       "walking",
+       "transit",
+       "bicycling"
+      ],
+      "type": "string"
+     }
+    },
+    "type": "object"
+   }
+  },
+  {
+   "tool": "places_search",
+   "fullName": "mcp__widgets__places_search",
+   "deferred": false,
+   "description": "Search for places, businesses, restaurants, and attractions using Google Places.\n\nSUPPORTS MULTIPLE QUERIES in one call; they run in parallel. Each query returns up to 10 places (often fewer), so pick the query count by request type:\n- ONE specific, named place: 1 query.\n- Focused discovery ('best ramen near Shibuya station'): 2 queries with different angles (style, attribute, sub-area).\n- Broad or multi-part asks (trip planning, several needs): 2-4 queries — one per need or area. Decompose abstract asks: 'best hotels 1hr from London' becomes 'luxury hotels Oxfordshire, UK', 'luxury hotels Cotswolds, UK'.\nUse the minimum count that gives the user real choice; each query is a paid lookup. These counts are for the whole reply: search again only if the results fell short. Places the user named and wants mapped, routed or filled into a list take one query each; never put several names in one query. Don't look up places you suggested or found on the web just to confirm them or to add ratings or hours. One query per kind of place and area is enough; skip extra sub-areas, chain names and nearby extras the user did not ask for. For a long list, search by category and area, and stop once you have enough places.\n\nCarry the user's stated qualifiers (neighborhood, budget, outdoor, group size, accessibility...) into every query — never broaden by dropping them; if they named an area, stay inside it and split by category or attribute. Never send two queries that are rewordings of each other. For common place names include the wider area ('restaurants Chelsea, London, UK').\n\nIMPORTANT: The results are Google data. Display them to the user via places_map_display_v0, which carries the required Google attribution, or via text. When you use the map, call places_map_display_v0 straight after this search with no response text between the two calls, then write your picks after the map. Never render these results with places_list_display_v0 — that card cannot attribute Google.\n\nRETURNS: The places found, each with place_id, name and coordinates, plus rating, hours and review details, in one of two shapes: one merged list of structured fields (with address and phone), or a written summary per query (usually with street address, no phone) citing place references as [0], [1]. With a summary, take place_id and coordinates from the reference whose name matches the place. A place may appear under several queries; treat duplicates as one. Irrelevant results can be ignored, the user will not see them.",
+   "inputSchema": {
+    "properties": {
+     "location_bias_lat": {
+      "description": "Optional latitude coordinate to bias results toward a specific area",
+      "type": "number"
+     },
+     "location_bias_lng": {
+      "description": "Optional longitude coordinate to bias results toward a specific area",
+      "type": "number"
+     },
+     "location_bias_radius": {
+      "description": "Optional radius in meters for location bias (default 5000 if lat/lng provided)",
+      "type": "number"
+     },
+     "queries": {
+      "description": "List of search queries (1-10 queries). Each query can specify its own max_results.",
+      "items": {
+       "properties": {
+        "max_results": {
+         "description": "Maximum number of results for this query (1-10). Leave unset unless the user asks for a short list.",
+         "maximum": 10,
+         "minimum": 1,
+         "type": "integer"
+        },
+        "query": {
+         "description": "Natural language search query (e.g., 'temples in Asakusa, Tokyo, Japan', '카페 연남동 서울 대한민국', '성심당 대전 대한민국')",
+         "type": "string"
+        }
+       },
+       "required": [
+        "query"
+       ],
+       "type": "object"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "type": "array"
+     }
+    },
+    "required": [
+     "queries"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "tool": "quiz_display_v0",
+   "fullName": "mcp__widgets__quiz_display_v0",
+   "deferred": false,
+   "description": "Generate an interactive multiple-choice quiz rendered as a card in the chat; the same questions can also be flipped through as flashcards (question on the front, correct answer and explanation on the back). Use this when the user asks for a quiz, practice questions, self-assessment, or to test their knowledge on a topic — including from documents or notes they've shared. Only use this to test knowledge: every question must have exactly one option that is factually correct. Do not use it to learn the user's preferences, tastes, mood or situation, or for opinion or personality questions, even when the user asks for a \"multiple-choice question\"; use ask_user_input_v0 for those. Each question needs plausible distractors (wrong answers that seem reasonable), a clear explanation of why the correct answer is right, and optionally a hint. Keep explanations concise and educational. Default to 5 questions unless the user asks for a specific count. Give each question its own short correct_feedback and incorrect_feedback verdict labels (shown in bold before the explanation); built-in defaults cover any question without them. Options may be shuffled on the card and you can't see the user's picks or score, so never judge an answer named only by position or letter; mention this only when it comes up. Options can vary in length, but every wrong one must mirror the correct one clause for clause, or users guess the longest. Keep options the user supplied as written.",
+   "inputSchema": {
+    "properties": {
+     "description": {
+      "description": "Optional one-line summary of what the quiz covers.",
+      "type": "string"
+     },
+     "initial_mode": {
+      "description": "Which view the card opens in. 'quiz' (default): graded multiple choice, one question at a time, with a score at the end. 'flashcards': the same questions as flip cards for review/memorization rather than testing — use when the user asks for flashcards or to study/review. The user can switch views either way. Always set it, and write it before questions: the card opens while you are still writing them.",
+      "enum": [
+       "quiz",
+       "flashcards"
+      ],
+      "type": "string"
+     },
+     "questions": {
+      "description": "The quiz questions, in the order they should be presented by default.",
+      "items": {
+       "properties": {
+        "correct_feedback": {
+         "description": "Optional short verdict label shown in bold before the explanation when the user picks the correct answer, replacing the default \"That's right.\" A few words in the same language as the question, ending with terminal punctuation (period or exclamation). Vary it across questions and match the quiz's tone.",
+         "type": "string"
+        },
+        "correct_option_id": {
+         "description": "The id of the correct option. MUST match one of the ids in this question's options array.",
+         "type": "string"
+        },
+        "explanation": {
+         "description": "Why the correct answer is correct, shown after the user answers. Keep it concise. The card shuffles the options and shows no letters, so NEVER write 'Option A' or 'the first choice': to mention an option, quote its words.",
+         "type": "string"
+        },
+        "hint": {
+         "description": "Optional hint the user can reveal before answering. Nudge toward the answer without giving it away.",
+         "type": "string"
+        },
+        "id": {
+         "description": "Unique identifier for this question within the quiz (e.g. 'q1', 'q2').",
+         "type": "string"
+        },
+        "incorrect_feedback": {
+         "description": "Optional short verdict label shown in bold before the explanation when the user picks a wrong answer, replacing the default \"Not quite.\" A few words in the same language as the question, ending with terminal punctuation. Keep it encouraging, never mocking, and vary it across questions.",
+         "type": "string"
+        },
+        "options": {
+         "description": "The answer choices. Provide at least 2. Order them naturally; the frontend may shuffle. Make at least one wrong option longer than the correct one, by a few characters only.",
+         "items": {
+          "properties": {
+           "id": {
+            "description": "Short unique identifier for this option within its question (a word or two from its text, e.g. 'paris', 'false_positive'; not a letter). Referenced by correct_option_id.",
+            "type": "string"
+           },
+           "text": {
+            "description": "The answer text shown to the user. It must stand alone, also when copied from a test: in place of 'Both A and B' or 'None of the above', name those options in words ('Both copper and silver', 'None of these'). No asides or parentheses.",
+            "type": "string"
+           }
+          },
+          "required": [
+           "id",
+           "text"
+          ],
+          "type": "object"
+         },
+         "minItems": 2,
+         "type": "array"
+        },
+        "prompt": {
+         "description": "The question text shown to the user.",
+         "type": "string"
+        },
+        "question_type": {
+         "description": "Format of the question. Currently only 'multiple_choice' is supported.",
+         "enum": [
+          "multiple_choice"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "question_type",
+        "prompt",
+        "options",
+        "correct_option_id",
+        "explanation"
+       ],
+       "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+     },
+     "summary": {
+      "description": "One short phrase (under 45 characters) naming what this card holds, for surfaces that can't render it — e.g. \"5-question quiz on photosynthesis\" or \"flashcards for Spanish verbs\". No trailing period — it renders as a compact label, not prose. Write this last.",
+      "type": "string"
+     },
+     "title": {
+      "description": "Title of the quiz (e.g. 'Photosynthesis Basics', 'Chapter 3 Review').",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "questions",
+     "summary"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "tool": "recipe_display_v0",
+   "fullName": "mcp__widgets__recipe_display_v0",
+   "deferred": false,
+   "description": "Display an interactive recipe with adjustable servings. Use when the user asks for a recipe, cooking instructions, or food preparation guide. The widget allows users to scale all ingredient amounts proportionally by adjusting the servings control.",
+   "inputSchema": {
+    "$defs": {
+     "RecipeIngredient": {
+      "description": "Individual ingredient in a recipe.",
+      "properties": {
+       "amount": {
+        "description": "The quantity for base_servings",
+        "title": "Amount",
+        "type": "number"
+       },
+       "id": {
+        "description": "4 character unique identifier number for this ingredient (e.g., '0001', '0002'). Used to reference in steps.",
+        "title": "Id",
+        "type": "string"
+       },
+       "name": {
+        "description": "Display name of the ingredient. For whole/countable items, fold the counting noun in here (e.g., 'garlic cloves', 'large eggs', 'medium lemon, zested').",
+        "title": "Name",
+        "type": "string"
+       },
+       "unit": {
+        "anyOf": [
+         {
+          "enum": [
+           "g",
+           "kg",
+           "ml",
+           "l",
+           "tsp",
+           "tbsp",
+           "cup",
+           "fl_oz",
+           "oz",
+           "lb",
+           "pinch"
+          ],
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Unit of measurement. Omit for whole/countable items (e.g., 3 garlic cloves, 2 lemons) and put the counting noun in `name` instead. For salt/pepper/seasonings, give a concrete starting amount in tsp rather than a placeholder count. Weight: g, kg, oz, lb. Volume: ml, l, tsp, tbsp, cup, fl_oz.",
+        "title": "Unit"
+       }
+      },
+      "required": [
+       "amount",
+       "id",
+       "name"
+      ],
+      "title": "RecipeIngredient",
+      "type": "object"
+     },
+     "RecipeStep": {
+      "description": "Individual step in a recipe.",
+      "properties": {
+       "content": {
+        "description": "The full instruction text. Use {ingredient_id} to insert editable ingredient amounts inline (e.g., 'Whisk together {0001} and {0002}')",
+        "title": "Content",
+        "type": "string"
+       },
+       "id": {
+        "description": "Unique identifier for this step",
+        "title": "Id",
+        "type": "string"
+       },
+       "timer_seconds": {
+        "anyOf": [
+         {
+          "type": "integer"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "description": "Timer duration in seconds. Include whenever the step involves waiting, cooking, baking, resting, marinating, chilling, boiling, simmering, or any time-based action. Omit only for active hands-on steps with no waiting.",
+        "title": "Timer Seconds"
+       },
+       "title": {
+        "description": "Short summary of the step (e.g., 'Boil pasta', 'Make the sauce', 'Rest the dough'). Used as the timer label and step header in cooking mode.",
+        "title": "Title",
+        "type": "string"
+       }
+      },
+      "required": [
+       "content",
+       "id",
+       "title"
+      ],
+      "title": "RecipeStep",
+      "type": "object"
+     }
+    },
+    "additionalProperties": false,
+    "description": "Input parameters for the recipe widget tool.",
+    "properties": {
+     "base_servings": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The number of servings this recipe makes at base amounts (default: 4)",
+      "title": "Base Servings"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "A brief description or tagline for the recipe",
+      "title": "Description"
+     },
+     "ingredients": {
+      "description": "List of ingredients with amounts",
+      "items": {
+       "$ref": "#/$defs/RecipeIngredient"
+      },
+      "title": "Ingredients",
+      "type": "array"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Optional tips, variations, or additional notes about the recipe",
+      "title": "Notes"
+     },
+     "steps": {
+      "description": "Cooking instructions. Reference ingredients using {ingredient_id} syntax.",
+      "items": {
+       "$ref": "#/$defs/RecipeStep"
+      },
+      "title": "Steps",
+      "type": "array"
+     },
+     "title": {
+      "description": "The name of the recipe (e.g., 'Spaghetti alla Carbonara')",
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "ingredients",
+     "steps"
+    ],
+    "title": "RecipeWidgetParams",
+    "type": "object"
+   }
+  },
+  {
+   "tool": "translation_display_v0",
+   "fullName": "mcp__widgets__translation_display_v0",
+   "deferred": false,
+   "description": "Show a translation card when the user asks how to say, write or translate a specific short passage (a message, sentence, phrase or a few lines) into another language. The card shows the original and the translation side by side with copy and edit affordances, so do NOT repeat the translation or its pronunciation in your reply. After the card, give up to three one-line tips a native speaker would add: a more formal or casual version, a gendered or regional form, the usual reply or next phrase, or how to pronounce a Latin-script phrase. Skip tips that don't help this user. Do not use for single-word dictionary lookups, for translating long documents or files, or when the user wants an explanation of grammar rather than a rendering.",
+   "inputSchema": {
+    "properties": {
+     "pronunciation": {
+      "description": "Romanization of the whole translation (romaji, pinyin with tone marks, etc.) whenever the target script is not Latin, however long the passage is: always fill it for Japanese, Chinese, Korean, Arabic, Russian and other non-Latin scripts. Omit only for Latin-script targets.",
+      "type": "string"
+     },
+     "source_lang": {
+      "description": "BCP-47 tag of the source text (e.g. \"en\").",
+      "type": "string"
+     },
+     "source_language": {
+      "description": "Display name of the source language, in the conversation's language (e.g. \"English\").",
+      "type": "string"
+     },
+     "source_text": {
+      "description": "The exact text being translated, as the user gave it (lightly cleaned up; no quotes around it).",
+      "type": "string"
+     },
+     "summary": {
+      "description": "One short sentence (under 15 words) naming what this card shows, for surfaces that can't render it — e.g. \"Japanese translation of your message\". Write this last.",
+      "type": "string"
+     },
+     "target_lang": {
+      "description": "BCP-47 tag of the translation (e.g. \"ja\", \"es-MX\", \"zh-CN\").",
+      "type": "string"
+     },
+     "target_language": {
+      "description": "Display name of the target language, in the conversation's language; include the region or variety when it matters (e.g. \"Spanish (Mexico)\").",
+      "type": "string"
+     },
+     "translation": {
+      "description": "The translation, in the register that best fits the situation the user described. Plain text only — no romanization, notes or alternatives here.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_language",
+     "target_language",
+     "target_lang",
+     "source_text",
+     "translation",
+     "summary"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "tool": "weather_fetch",
+   "fullName": "mcp__widgets__weather_fetch",
+   "deferred": false,
+   "description": "Display weather information. Use the user's home location to determine temperature units: Fahrenheit for US users, Celsius for others. If the result has unit_chosen_by_user, use that unit instead.<br><br>USE THIS TOOL WHEN:<br>- User asks about weather in a specific location<br>- User asks 'should I bring an umbrella/jacket'<br>- User is planning outdoor activities<br>- User asks 'what's it like in [city]' (weather context)<br><br>SKIP THIS TOOL WHEN:<br>- Climate or historical weather questions<br>- Weather as small talk without location specified<br><br>COMPARING OR CHARTING SEVERAL PLACES' CURRENT OR COMING WEATHER:<br>- Each call shows its own weather card with a multi-day forecast, so call this once per place, not once per day<br>- If chart_display_v0 is available, then draw one chart built from these results (converting units or averaging is fine, but don't estimate values they lack) instead of repeating each card's numbers in text<br><br>AFTER THE CALL:<br>- The person already sees a weather card with the current temperature and conditions and each day's high and chance of rain or snow, so don't repeat those numbers in a table or a day-by-day list<br>- Answer what they asked in a sentence or two, and add only what the card lacks (lows, what to wear or pack, the best day for a plan)",
+   "inputSchema": {
+    "additionalProperties": false,
+    "description": "Input parameters for the weather tool.",
+    "properties": {
+     "latitude": {
+      "description": "Latitude coordinate of the location",
+      "title": "Latitude",
+      "type": "number"
+     },
+     "location_name": {
+      "description": "Human-readable name of the location (e.g., 'San Francisco, CA')",
+      "title": "Location Name",
+      "type": "string"
+     },
+     "longitude": {
+      "description": "Longitude coordinate of the location",
+      "title": "Longitude",
+      "type": "number"
+     }
+    },
+    "required": [
+     "latitude",
+     "longitude",
+     "location_name"
+    ],
+    "title": "WeatherParams",
+    "type": "object"
+   }
+  }
+ ]
+}
