@@ -1,0 +1,745 @@
+{
+ "namespace": "widgets",
+ "namespaceDescription": "Native cards the app draws.",
+ "tools": [
+  {
+   "tool": "chart_display_v0",
+   "fullName": "mcp__widgets__chart_display_v0",
+   "deferred": false,
+   "description": "Line, bar or scatter chart.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "style": {
+      "type": "string",
+      "enum": [
+       "line",
+       "bar",
+       "scatter"
+      ]
+     },
+     "series": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "values": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         }
+        },
+        "points": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        }
+       }
+      }
+     },
+     "title": {
+      "type": "string"
+     },
+     "x_axis": {
+      "type": "object",
+      "description": "data, min, max, scale, title"
+     },
+     "y_axis": {
+      "type": "object",
+      "description": "data, min, max, scale, title"
+     }
+    },
+    "required": [
+     "style",
+     "series"
+    ]
+   }
+  },
+  {
+   "tool": "comparison_card_display_v0",
+   "fullName": "mcp__widgets__comparison_card_display_v0",
+   "deferred": false,
+   "description": "Compare 2-3 products side by side.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "products": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "attributes": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        },
+        "price": {
+         "type": "string"
+        },
+        "url": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "name",
+        "attributes"
+       ]
+      }
+     },
+     "summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "products",
+     "summary"
+    ]
+   }
+  },
+  {
+   "tool": "featured_card_display_v0",
+   "fullName": "mcp__widgets__featured_card_display_v0",
+   "deferred": false,
+   "description": "One product pick.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "products": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "blurb": {
+         "type": "string"
+        },
+        "price": {
+         "type": "string"
+        },
+        "url": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "name"
+       ]
+      }
+     },
+     "summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "products",
+     "summary"
+    ]
+   }
+  },
+  {
+   "tool": "product_carousel_display_v0",
+   "fullName": "mcp__widgets__product_carousel_display_v0",
+   "deferred": false,
+   "description": "Browse up to 6 products.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "products": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "blurb": {
+         "type": "string"
+        },
+        "price": {
+         "type": "string"
+        },
+        "url": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "name"
+       ]
+      }
+     },
+     "summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "products",
+     "summary"
+    ]
+   }
+  },
+  {
+   "tool": "fetch_sports_data",
+   "fullName": "mcp__widgets__fetch_sports_data",
+   "deferred": false,
+   "description": "Scores, standings and game stats.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "data_type": {
+      "type": "string",
+      "enum": [
+       "scores",
+       "standings",
+       "game_stats"
+      ]
+     },
+     "league": {
+      "type": "string",
+      "enum": [
+       "nfl",
+       "nba",
+       "nhl",
+       "mlb",
+       "wnba",
+       "ncaafb",
+       "ncaamb",
+       "ncaawb",
+       "epl",
+       "la_liga",
+       "serie_a",
+       "bundesliga",
+       "ligue_1",
+       "mls",
+       "champions_league",
+       "world_cup",
+       "tennis",
+       "golf",
+       "nascar",
+       "cricket",
+       "mma"
+      ]
+     },
+     "game_id": {
+      "type": "string"
+     },
+     "team": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "data_type",
+     "league"
+    ]
+   }
+  },
+  {
+   "tool": "itinerary_display_v0",
+   "fullName": "mcp__widgets__itinerary_display_v0",
+   "deferred": false,
+   "description": "Day-by-day travel timeline.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "days": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "day_label": {
+         "type": "string"
+        },
+        "stops": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        }
+       },
+       "required": [
+        "day_label",
+        "stops"
+       ]
+      }
+     },
+     "title": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "days",
+     "summary"
+    ]
+   }
+  },
+  {
+   "tool": "link_preview_display_v0",
+   "fullName": "mcp__widgets__link_preview_display_v0",
+   "deferred": false,
+   "description": "Preview cards for 1-6 links.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "links": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "url": {
+         "type": "string"
+        },
+        "title": {
+         "type": "string"
+        },
+        "domain": {
+         "type": "string"
+        },
+        "snippet": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "url",
+        "title"
+       ]
+      }
+     },
+     "summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "links",
+     "summary"
+    ]
+   }
+  },
+  {
+   "tool": "message_compose_v1",
+   "fullName": "mcp__widgets__message_compose_v1",
+   "deferred": false,
+   "description": "Draft an email, text or other message.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "email",
+       "textMessage",
+       "other"
+      ]
+     },
+     "variants": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "label": {
+         "type": "string"
+        },
+        "body": {
+         "type": "string"
+        },
+        "subject": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "label",
+        "body"
+       ]
+      }
+     },
+     "summary_title": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "variants"
+    ]
+   }
+  },
+  {
+   "tool": "places_list_display_v0",
+   "fullName": "mcp__widgets__places_list_display_v0",
+   "deferred": false,
+   "description": "Photo list of places not sourced from Google.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "places": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "description": {
+         "type": "string"
+        },
+        "tips": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "name"
+       ]
+      }
+     },
+     "summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "places",
+     "summary"
+    ]
+   }
+  },
+  {
+   "tool": "places_map_display_v0",
+   "fullName": "mcp__widgets__places_map_display_v0",
+   "deferred": false,
+   "description": "Map with markers or an itinerary.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "locations": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "days": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "markers",
+       "itinerary"
+      ]
+     },
+     "show_route": {
+      "type": "boolean"
+     },
+     "travel_mode": {
+      "type": "string",
+      "enum": [
+       "driving",
+       "walking",
+       "transit",
+       "bicycling"
+      ]
+     },
+     "title": {
+      "type": "string"
+     },
+     "narrative": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "tool": "places_search",
+   "fullName": "mcp__widgets__places_search",
+   "deferred": false,
+   "description": "Search Google Places.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "queries": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "query": {
+         "type": "string"
+        },
+        "max_results": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "query"
+       ]
+      }
+     },
+     "location_bias_lat": {
+      "type": "number"
+     },
+     "location_bias_lng": {
+      "type": "number"
+     },
+     "location_bias_radius": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "queries"
+    ]
+   }
+  },
+  {
+   "tool": "quiz_display_v0",
+   "fullName": "mcp__widgets__quiz_display_v0",
+   "deferred": false,
+   "description": "Quiz or flashcards.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string"
+     },
+     "questions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "prompt": {
+         "type": "string"
+        },
+        "question_type": {
+         "type": "string",
+         "enum": [
+          "multiple_choice"
+         ]
+        },
+        "options": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        },
+        "correct_option_id": {
+         "type": "string"
+        },
+        "explanation": {
+         "type": "string"
+        },
+        "hint": {
+         "type": "string"
+        },
+        "correct_feedback": {
+         "type": "string"
+        },
+        "incorrect_feedback": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "prompt",
+        "question_type",
+        "options",
+        "correct_option_id",
+        "explanation"
+       ]
+      }
+     },
+     "initial_mode": {
+      "type": "string",
+      "enum": [
+       "quiz",
+       "flashcards"
+      ]
+     },
+     "description": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "questions",
+     "summary"
+    ]
+   }
+  },
+  {
+   "tool": "recipe_display_v0",
+   "fullName": "mcp__widgets__recipe_display_v0",
+   "deferred": false,
+   "description": "Recipe with adjustable servings.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string"
+     },
+     "ingredients": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "amount": {
+         "type": "number"
+        },
+        "unit": {
+         "type": "string",
+         "enum": [
+          "g",
+          "kg",
+          "ml",
+          "l",
+          "tsp",
+          "tbsp",
+          "cup",
+          "fl_oz",
+          "oz",
+          "lb",
+          "pinch"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "amount"
+       ]
+      }
+     },
+     "steps": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "title": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        },
+        "timer_seconds": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id",
+        "title",
+        "content"
+       ]
+      }
+     },
+     "base_servings": {
+      "type": "integer"
+     },
+     "description": {
+      "type": "string"
+     },
+     "notes": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "ingredients",
+     "steps"
+    ]
+   }
+  },
+  {
+   "tool": "translation_display_v0",
+   "fullName": "mcp__widgets__translation_display_v0",
+   "deferred": false,
+   "description": "Translation card.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "source_text": {
+      "type": "string"
+     },
+     "translation": {
+      "type": "string"
+     },
+     "source_language": {
+      "type": "string"
+     },
+     "target_language": {
+      "type": "string"
+     },
+     "target_lang": {
+      "type": "string"
+     },
+     "source_lang": {
+      "type": "string"
+     },
+     "pronunciation": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_text",
+     "translation",
+     "source_language",
+     "target_language",
+     "target_lang",
+     "summary"
+    ]
+   }
+  },
+  {
+   "tool": "weather_fetch",
+   "fullName": "mcp__widgets__weather_fetch",
+   "deferred": false,
+   "description": "Current weather and forecast.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "latitude": {
+      "type": "number"
+     },
+     "longitude": {
+      "type": "number"
+     },
+     "location_name": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "latitude",
+     "longitude",
+     "location_name"
+    ]
+   }
+  }
+ ]
+}

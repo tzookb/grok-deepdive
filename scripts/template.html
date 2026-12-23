@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tool Explorer · grok-deepdive</title>
 <style>
-:root{--bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--bd:#2a2f3a;--tx:#e6e8ee;--mu:#8b93a5;--ac:#7aa2ff;--ok:#f08a8a;--tag:#2a3350}
-@media(prefers-color-scheme:light){:root{--bg:#f6f7f9;--panel:#fff;--panel2:#f0f2f6;--bd:#dde1e8;--tx:#1a1d24;--mu:#667085;--ac:#2f5bd8;--ok:#c0392b;--tag:#e4ebff}}
+:root{--df:#f0b266;--dfb:#3b2b16;--bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--bd:#2a2f3a;--tx:#e6e8ee;--mu:#8b93a5;--ac:#7aa2ff;--ok:#f08a8a;--tag:#2a3350}
+@media(prefers-color-scheme:light){:root{--df:#8a4b00;--dfb:#fdeed8;--bg:#f6f7f9;--panel:#fff;--panel2:#f0f2f6;--bd:#dde1e8;--tx:#1a1d24;--mu:#667085;--ac:#2f5bd8;--ok:#c0392b;--tag:#e4ebff}}
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--bd);padding:12px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
@@ -41,15 +41,21 @@ mark{background:#ffd54a66;color:inherit;border-radius:2px}
 .empty{color:var(--mu);text-align:center;padding:60px}
 .none{color:var(--mu);font-style:italic}
 .enum code{background:var(--panel2);padding:0 4px;border-radius:3px;font-size:11px;margin-right:3px}
+.tabs{display:flex;gap:4px;background:var(--panel2);padding:3px;border-radius:9px}
+.tabs button{font:600 13px inherit;font-family:inherit;color:var(--mu);background:none;border:0;border-radius:7px;padding:7px 14px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--ac)}
+.tag.d{background:var(--dfb);color:var(--df)}
+.load{background:var(--panel2);padding:9px 11px;border-radius:7px;overflow-x:auto;font:12px ui-monospace,Menlo,monospace;margin:0 0 12px}
 .btn{font-size:12px;color:var(--ac);cursor:pointer;background:none;border:0;padding:0}
 .nsd{color:var(--mu);margin:0 0 14px}
-@media(max-width:800px){nav{display:none}}
+@media(max-width:800px){.wrap{display:block}header{position:static}nav{width:auto;height:auto;top:0;z-index:4;background:var(--bg);display:flex;gap:6px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--bd);padding:8px 20px}nav h4{margin:0 2px 0 6px;align-self:center;flex:none}nav a{flex:none;gap:6px;padding:9px 12px;background:var(--panel2)}td.a{white-space:normal;overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
 <header>
   <h1>🔧 Tool Explorer</h1>
-  <input id="q" type="search" placeholder="Search tools, args, descriptions…  ( / to focus )" autofocus>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Agent"><button role="tab" data-a="claude">Claude</button><button role="tab" data-a="grok">Grok Bot</button></div>
+  <input id="q" type="search" placeholder="Search tools, args, descriptions…  ( / to focus )">
   <button class="btn" id="tog">expand all</button>
   <span class="stat" id="stat"></span>
 </header>
@@ -58,11 +64,14 @@ mark{background:#ffd54a66;color:inherit;border-radius:2px}
   <main id="main"></main>
 </div>
 <script>
-const DATA = /*DATA*/null;
+const ALL = /*DATA*/null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let ns = "", expanded = false;
-const GL = {direct:"Core", cursor:"Cursor", mcp:"MCP"};
+const GROUPS = {
+  claude: {builtin:"Core", mcp:"Anthropic MCP", skill:"Skills"},
+  grok: {direct:"Core", cursor:"Cursor", mcp:"MCP"},
+};
+let agent = "claude", DATA = ALL.claude, ns = "", expanded = false;
 
 function hl(text, terms){
   let h = esc(text);
@@ -83,10 +92,16 @@ function score(t, terms){
   }
   return s;
 }
+function setAgent(a){
+  agent = a; DATA = ALL[a]; ns = "";
+  for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-selected", b.dataset.a === a);
+  renderNav(); $("#nav").scrollLeft = 0; render();
+}
+function saveHash(){ const q = $("#q").value; history.replaceState(null, "", "#" + agent + (q ? "/" + encodeURIComponent(q) : "")); }
 function renderNav(){
   let h = `<a data-ns="" class="${ns===""?"on":""}">All <span>${DATA.tools.length}</span></a>`;
-  for (const g of ["direct","cursor","mcp"]){
-    h += `<h4>${GL[g]}</h4>`;
+  for (const [g, label] of Object.entries(GROUPS[agent])){
+    h += `<h4>${label}</h4>`;
     for (const n of DATA.namespaces.filter(n => n.group===g))
       h += `<a data-ns="${g}/${esc(n.namespace)}" class="${ns===g+"/"+n.namespace?"on":""}">${esc(n.namespace)} <span>${n.count}</span></a>`;
   }
@@ -95,14 +110,16 @@ function renderNav(){
 function card(t, terms, open){
   const rows = t.args.map(a => `<tr><td class="a">${hl(a.name,terms)}${a.required?' <span class="req" title="required">*</span>':""}</td>
     <td class="t">${esc(a.type)}</td>
-    <td>${hl(a.description,terms)}${a.enum?`<div class="enum">${a.enum.map(e=>`<code>${esc(e)}</code>`).join("")}</div>`:""}${a.constraints?`<div class="t" style="color:var(--mu);font-size:11px">${esc(a.constraints)}</div>`:""}</td></tr>`).join("");
+    <td>${hl(a.description,terms)}${a.enum?`<div class="enum">${a.enum.map(e=>`<code>${esc(e)}</code>`).join(" ")}</div>`:""}${a.constraints?`<div class="t" style="color:var(--mu);font-size:11px">${esc(a.constraints)}</div>`:""}</td></tr>`).join("");
   const first = (t.description.match(/^.+?[.!?](\s|$)/s)||[t.description])[0].trim();
   return `<details class="card" ${open?"open":""}><summary>
     <span class="name">${hl(t.name,terms)}</span><span class="tag">${esc(t.namespace)}</span>
-    <span class="cnt">${t.args.length} arg${t.args.length==1?"":"s"}</span>
+    ${t.load && t.group!=="skill" ? '<span class="tag d">deferred</span>' : ""}
+    <span class="cnt">${t.group==="skill" ? "" : t.args.length + (t.args.length==1 ? " arg" : " args")}</span>
     <span class="sum">${hl(first.length>220?first.slice(0,219)+"…":first,terms)}</span></summary>
     <div class="body"><div class="desc">${hl(t.description,terms)}</div>
-    ${t.args.length?`<table><thead><tr><th>Argument</th><th>Type</th><th>Description</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="none">No arguments</div>'}
+    ${t.load ? `<div class="load">${esc(t.load)}</div>` : ""}
+    ${t.args.length?`<table><thead><tr><th>Argument</th><th>Type</th><th>Description</th></tr></thead><tbody>${rows}</tbody></table>`:t.group==="skill"?"":'<div class="none">No arguments</div>'}
     </div></details>`;
 }
 function render(){
@@ -117,11 +134,14 @@ function render(){
   $("#main").innerHTML = h;
 }
 $("#nav").addEventListener("click", e => { const a = e.target.closest("a"); if(!a) return; ns = a.dataset.ns; renderNav(); render(); scrollTo(0,0); });
-let to; $("#q").addEventListener("input", () => { clearTimeout(to); to = setTimeout(()=>{ render(); history.replaceState(null,"","#"+encodeURIComponent($("#q").value)); },80); });
+let to; $("#q").addEventListener("input", () => { clearTimeout(to); to = setTimeout(()=>{ render(); saveHash(); },80); });
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { setAgent(b.dataset.a); saveHash(); scrollTo(0,0); } });
 $("#tog").onclick = () => { expanded = !expanded; $("#tog").textContent = expanded ? "collapse all" : "expand all"; render(); };
 addEventListener("keydown", e => { if (e.key==="/" && document.activeElement!==$("#q")){ e.preventDefault(); $("#q").focus(); } });
-if (location.hash.length > 1) $("#q").value = decodeURIComponent(location.hash.slice(1));
-renderNav(); render();
+// #claude, #grok, #claude/query, #grok/query. A bare #query is an older Grok link.
+const [, a, q] = location.hash.match(/^#(claude|grok)(?:\/(.*))?$/) || [, location.hash.length > 1 ? "grok" : "claude", location.hash.slice(1)];
+$("#q").value = decodeURIComponent(q || "");
+setAgent(a);
 </script>
 </body>
 </html>

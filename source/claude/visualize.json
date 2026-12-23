@@ -1,0 +1,61 @@
+{
+ "namespace": "visualize",
+ "namespaceDescription": "Inline SVG and HTML widgets in the chat.",
+ "tools": [
+  {
+   "tool": "read_me",
+   "fullName": "mcp__visualize__read_me",
+   "deferred": false,
+   "description": "Load design rules before the first widget.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "modules": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "diagram",
+        "mockup",
+        "interactive",
+        "data_viz",
+        "art",
+        "chart",
+        "elicitation"
+       ]
+      }
+     },
+     "platform": {
+      "type": "string",
+      "enum": [
+       "mobile",
+       "desktop",
+       "unknown"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "show_widget",
+   "fullName": "mcp__visualize__show_widget",
+   "deferred": false,
+   "description": "Render SVG or HTML inline.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string"
+     },
+     "widget_code": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "widget_code"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,369 @@
+{
+ "namespace": "claude_ai",
+ "namespaceDescription": "Claude app features: past chats, library, location, elections and settings.",
+ "tools": [
+  {
+   "tool": "approximate_location",
+   "fullName": "mcp__claude_ai__approximate_location",
+   "deferred": false,
+   "description": "City, region and country from the latest message.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "tool": "conversation_search",
+   "fullName": "mcp__claude_ai__conversation_search",
+   "deferred": false,
+   "description": "Search past chats by keyword.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string"
+     },
+     "max_results": {
+      "type": "integer",
+      "description": "1-10"
+     },
+     "within_conversation_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "query"
+    ]
+   }
+  },
+  {
+   "tool": "recent_chats",
+   "fullName": "mcp__claude_ai__recent_chats",
+   "deferred": false,
+   "description": "List recently updated chats.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "n": {
+      "type": "integer",
+      "description": "1-20"
+     },
+     "before": {
+      "type": "string"
+     },
+     "after": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "tool": "read_conversation",
+   "fullName": "mcp__claude_ai__read_conversation",
+   "deferred": false,
+   "description": "Open one past chat near a search hit.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "conversation_id": {
+      "type": "string"
+     },
+     "page_token": {
+      "type": "string"
+     },
+     "max_turns": {
+      "type": "integer",
+      "description": "Max 50"
+     }
+    },
+    "required": [
+     "conversation_id"
+    ]
+   }
+  },
+  {
+   "tool": "rename_conversation",
+   "fullName": "mcp__claude_ai__rename_conversation",
+   "deferred": false,
+   "description": "Set this chat's title, only when asked.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "title"
+    ]
+   }
+  },
+  {
+   "tool": "end_conversation",
+   "fullName": "mcp__claude_ai__end_conversation",
+   "deferred": false,
+   "description": "End the chat after sustained abuse or on request.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "tool": "current_time",
+   "fullName": "mcp__claude_ai__current_time",
+   "deferred": false,
+   "description": "Current date and time with UTC offset.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "tool": "image_search",
+   "fullName": "mcp__claude_ai__image_search",
+   "deferred": false,
+   "description": "Find images on the web and show them inline.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string"
+     },
+     "max_results": {
+      "type": "integer",
+      "description": "3-5"
+     }
+    },
+    "required": [
+     "query"
+    ]
+   }
+  },
+  {
+   "tool": "launch_extended_search_task",
+   "fullName": "mcp__claude_ai__launch_extended_search_task",
+   "deferred": false,
+   "description": "Start an Advanced Research run.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string"
+     },
+     "output_markdown_artifact": {
+      "type": "boolean"
+     },
+     "output_react_artifact": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "command"
+    ]
+   }
+  },
+  {
+   "tool": "read_research_report",
+   "fullName": "mcp__claude_ai__read_research_report",
+   "deferred": false,
+   "description": "Read a finished research report.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "task_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "task_id"
+    ]
+   }
+  },
+  {
+   "tool": "personal_finance_guide",
+   "fullName": "mcp__claude_ai__personal_finance_guide",
+   "deferred": false,
+   "description": "Guidance on how to talk about the user's money. Reads no account data.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "tool": "search_library_asset",
+   "fullName": "mcp__claude_ai__search_library_asset",
+   "deferred": false,
+   "description": "Search ready-made explainer animations.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "query"
+    ]
+   }
+  },
+  {
+   "tool": "show_recommendation_cards",
+   "fullName": "mcp__claude_ai__show_recommendation_cards",
+   "deferred": false,
+   "description": "Recommend Claude apps or extensions.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "app_ids": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "ios",
+        "android",
+        "claude_code_terminal",
+        "claude_code_vscode",
+        "claude_code_jetbrains",
+        "excel",
+        "powerpoint",
+        "word",
+        "outlook",
+        "chrome",
+        "claude_duet"
+       ]
+      }
+     },
+     "descriptions": {
+      "type": "object"
+     }
+    },
+    "required": [
+     "app_ids"
+    ]
+   }
+  },
+  {
+   "tool": "us_election_info",
+   "fullName": "mcp__claude_ai__us_election_info",
+   "deferred": false,
+   "description": "US voting rules, dates and live results.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "state": {
+      "type": "string"
+     },
+     "zip_code": {
+      "type": "string"
+     },
+     "question_about": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": null
+      },
+      "description": "Topic names, such as voterId, voteEarly, dates"
+     },
+     "language": {
+      "type": "string",
+      "enum": [
+       "en",
+       "es"
+      ]
+     },
+     "other_election_topic": {
+      "type": "boolean"
+     },
+     "also_asks_more": {
+      "type": "boolean"
+     },
+     "shows_results_card": {
+      "type": "boolean"
+     },
+     "results": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string",
+        "enum": [
+         "race",
+         "chamber"
+        ]
+       },
+       "year": {
+        "type": "integer"
+       },
+       "office": {
+        "type": "string",
+        "enum": [
+         "us_senate",
+         "us_house",
+         "governor",
+         "ballot_measure",
+         "other"
+        ]
+       },
+       "state": {
+        "type": "string"
+       },
+       "district": {
+        "type": "integer"
+       },
+       "chamber": {
+        "type": "string",
+        "enum": [
+         "us_house",
+         "us_senate"
+        ]
+       },
+       "election": {
+        "type": "string",
+        "enum": [
+         "general",
+         "runoff",
+         "special"
+        ]
+       },
+       "race_name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "kind",
+       "year"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "propose_setting_change",
+   "fullName": "mcp__claude_ai__propose_setting_change",
+   "deferred": true,
+   "description": "Propose a new value for the preferred browser or the saved instructions. Nothing changes until the user presses Apply.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "setting": {
+      "type": "string",
+      "enum": [
+       "preferred_browser",
+       "instructions"
+      ]
+     },
+     "value": {
+      "type": "string"
+     },
+     "old_text": {
+      "type": "string",
+      "description": "For instructions: exact passage to replace"
+     }
+    },
+    "required": [
+     "setting",
+     "value"
+    ]
+   }
+  }
+ ]
+}

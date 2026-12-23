@@ -1,0 +1,617 @@
+{
+ "namespace": "claude-in-chrome",
+ "namespaceDescription": "The user's own Chrome, through the browser extension.",
+ "tools": [
+  {
+   "tool": "browser_batch",
+   "fullName": "mcp__claude-in-chrome__browser_batch",
+   "deferred": true,
+   "description": "Run several browser actions in one round trip, in order, stopping on the first error. One tab per batch.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "actions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "description": "Tool name"
+        },
+        "input": {
+         "type": "object",
+         "description": "Same input as the standalone call"
+        }
+       },
+       "required": [
+        "name",
+        "input"
+       ]
+      }
+     }
+    },
+    "required": [
+     "actions"
+    ]
+   }
+  },
+  {
+   "tool": "browser_press_and_hold",
+   "fullName": "mcp__claude-in-chrome__browser_press_and_hold",
+   "deferred": true,
+   "description": "Hold the mouse button on an element.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "target": {
+      "type": "string",
+      "description": "Ref plus a description"
+     },
+     "seconds": {
+      "type": "number",
+      "description": "Max 10"
+     },
+     "tabId": {
+      "type": "number"
+     },
+     "coordinate": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "description": "x and y, for a control with no ref"
+     }
+    },
+    "required": [
+     "target",
+     "seconds",
+     "tabId"
+    ]
+   }
+  },
+  {
+   "tool": "computer",
+   "fullName": "mcp__claude-in-chrome__computer",
+   "deferred": true,
+   "description": "Mouse, keyboard and screenshots in the user's Chrome.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "left_click",
+       "right_click",
+       "type",
+       "screenshot",
+       "wait",
+       "scroll",
+       "key",
+       "left_click_drag",
+       "double_click",
+       "triple_click",
+       "zoom",
+       "scroll_to",
+       "hover"
+      ]
+     },
+     "tabId": {
+      "type": "number"
+     },
+     "coordinate": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "description": "x and y"
+     },
+     "start_coordinate": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "description": "Drag start"
+     },
+     "ref": {
+      "type": "string",
+      "description": "Element ref, in place of coordinate"
+     },
+     "text": {
+      "type": "string",
+      "description": "Text to type or keys to press"
+     },
+     "modifiers": {
+      "type": "string",
+      "description": "ctrl, shift, alt, cmd"
+     },
+     "scroll_direction": {
+      "type": "string",
+      "enum": [
+       "up",
+       "down",
+       "left",
+       "right"
+      ]
+     },
+     "scroll_amount": {
+      "type": "number",
+      "description": "1-10, default 3"
+     },
+     "duration": {
+      "type": "number",
+      "description": "Seconds for wait, max 10"
+     },
+     "repeat": {
+      "type": "number",
+      "description": "Key repeats, 1-100"
+     },
+     "region": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "description": "x0, y0, x1, y1 for zoom"
+     },
+     "scale": {
+      "type": "number",
+      "description": "0.1-1"
+     },
+     "save_to_disk": {
+      "type": "boolean"
+     },
+     "action_summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "action",
+     "tabId"
+    ]
+   }
+  },
+  {
+   "tool": "file_upload",
+   "fullName": "mcp__claude-in-chrome__file_upload",
+   "deferred": true,
+   "description": "Upload files straight to a file input. At most 3.8 MB a call.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "paths": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Absolute paths"
+     },
+     "ref": {
+      "type": "string",
+      "description": "The file input's ref"
+     },
+     "tabId": {
+      "type": "number"
+     },
+     "origin": {
+      "type": "string",
+      "description": "The page's origin, checked before upload"
+     }
+    },
+    "required": [
+     "paths",
+     "ref",
+     "tabId",
+     "origin"
+    ]
+   }
+  },
+  {
+   "tool": "find",
+   "fullName": "mcp__claude-in-chrome__find",
+   "deferred": true,
+   "description": "Find up to 20 elements by natural language.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string"
+     },
+     "tabId": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "query",
+     "tabId"
+    ]
+   }
+  },
+  {
+   "tool": "form_input",
+   "fullName": "mcp__claude-in-chrome__form_input",
+   "deferred": true,
+   "description": "Set the value of a form element.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "ref": {
+      "type": "string"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "number"
+       }
+      ]
+     },
+     "tabId": {
+      "type": "number"
+     },
+     "action_summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "ref",
+     "value",
+     "tabId"
+    ]
+   }
+  },
+  {
+   "tool": "get_page_text",
+   "fullName": "mcp__claude-in-chrome__get_page_text",
+   "deferred": true,
+   "description": "Extract the page's raw text, article content first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tabId": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "tabId"
+    ]
+   }
+  },
+  {
+   "tool": "gif_creator",
+   "fullName": "mcp__claude-in-chrome__gif_creator",
+   "deferred": true,
+   "description": "Record browser actions and export them as an animated GIF.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "start_recording",
+       "stop_recording",
+       "export",
+       "clear"
+      ]
+     },
+     "tabId": {
+      "type": "number"
+     },
+     "download": {
+      "type": "boolean",
+      "description": "For export"
+     },
+     "filename": {
+      "type": "string"
+     },
+     "options": {
+      "type": "object",
+      "properties": {
+       "quality": {
+        "type": "number",
+        "description": "1-30, lower is better"
+       },
+       "showClickIndicators": {
+        "type": "boolean"
+       },
+       "showDragPaths": {
+        "type": "boolean"
+       },
+       "showActionLabels": {
+        "type": "boolean"
+       },
+       "showProgressBar": {
+        "type": "boolean"
+       },
+       "showWatermark": {
+        "type": "boolean"
+       }
+      }
+     }
+    },
+    "required": [
+     "action",
+     "tabId"
+    ]
+   }
+  },
+  {
+   "tool": "javascript_tool",
+   "fullName": "mcp__claude-in-chrome__javascript_tool",
+   "deferred": true,
+   "description": "Run JavaScript in the page and return the last expression.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "description": "Must be javascript_exec"
+     },
+     "text": {
+      "type": "string",
+      "description": "Code. Top-level await works"
+     },
+     "tabId": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "action",
+     "text",
+     "tabId"
+    ]
+   }
+  },
+  {
+   "tool": "list_connected_browsers",
+   "fullName": "mcp__claude-in-chrome__list_connected_browsers",
+   "deferred": true,
+   "description": "List the Chrome instances connected to the account.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "tool": "navigate",
+   "fullName": "mcp__claude-in-chrome__navigate",
+   "deferred": true,
+   "description": "Open a URL, or go back or forward.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string",
+      "description": "URL, back or forward"
+     },
+     "tabId": {
+      "type": "number",
+      "description": "Optional for a standalone URL call"
+     }
+    },
+    "required": [
+     "url"
+    ]
+   }
+  },
+  {
+   "tool": "read_console_messages",
+   "fullName": "mcp__claude-in-chrome__read_console_messages",
+   "deferred": true,
+   "description": "Read a tab's console messages.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tabId": {
+      "type": "number"
+     },
+     "pattern": {
+      "type": "string",
+      "description": "Regex filter"
+     },
+     "onlyErrors": {
+      "type": "boolean"
+     },
+     "limit": {
+      "type": "number",
+      "description": "Default 100"
+     },
+     "clear": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "tabId"
+    ]
+   }
+  },
+  {
+   "tool": "read_network_requests",
+   "fullName": "mcp__claude-in-chrome__read_network_requests",
+   "deferred": true,
+   "description": "Read the HTTP requests a page has made.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tabId": {
+      "type": "number"
+     },
+     "urlPattern": {
+      "type": "string",
+      "description": "Substring filter"
+     },
+     "limit": {
+      "type": "number",
+      "description": "Default 100"
+     },
+     "clear": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "tabId"
+    ]
+   }
+  },
+  {
+   "tool": "read_page",
+   "fullName": "mcp__claude-in-chrome__read_page",
+   "deferred": true,
+   "description": "Accessibility tree of the page.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tabId": {
+      "type": "number"
+     },
+     "filter": {
+      "type": "string",
+      "enum": [
+       "interactive",
+       "all"
+      ]
+     },
+     "depth": {
+      "type": "number",
+      "description": "Default 15"
+     },
+     "ref_id": {
+      "type": "string",
+      "description": "Read only this element's subtree"
+     },
+     "max_chars": {
+      "type": "number",
+      "description": "Default 50000"
+     }
+    },
+    "required": [
+     "tabId"
+    ]
+   }
+  },
+  {
+   "tool": "resize_window",
+   "fullName": "mcp__claude-in-chrome__resize_window",
+   "deferred": true,
+   "description": "Resize the browser window.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "width": {
+      "type": "number"
+     },
+     "height": {
+      "type": "number"
+     },
+     "tabId": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "width",
+     "height",
+     "tabId"
+    ]
+   }
+  },
+  {
+   "tool": "select_browser",
+   "fullName": "mcp__claude-in-chrome__select_browser",
+   "deferred": true,
+   "description": "Choose which connected Chrome to use.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deviceId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "deviceId"
+    ]
+   }
+  },
+  {
+   "tool": "tabs_close_mcp",
+   "fullName": "mcp__claude-in-chrome__tabs_close_mcp",
+   "deferred": true,
+   "description": "Close a tab in this session's tab group.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tabId": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "tabId"
+    ]
+   }
+  },
+  {
+   "tool": "tabs_context_mcp",
+   "fullName": "mcp__claude-in-chrome__tabs_context_mcp",
+   "deferred": true,
+   "description": "List the tabs this session may use. Called before other browser tools.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "createIfEmpty": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  {
+   "tool": "tabs_create_mcp",
+   "fullName": "mcp__claude-in-chrome__tabs_create_mcp",
+   "deferred": true,
+   "description": "Open a new empty tab in the session's group.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "tool": "upload_image",
+   "fullName": "mcp__claude-in-chrome__upload_image",
+   "deferred": true,
+   "description": "Upload a recent screenshot to a file input or drop target.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "imageId": {
+      "type": "string",
+      "description": "Screenshot id"
+     },
+     "tabId": {
+      "type": "number"
+     },
+     "ref": {
+      "type": "string",
+      "description": "File input, or use coordinate"
+     },
+     "coordinate": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "description": "Drop target"
+     },
+     "filename": {
+      "type": "string",
+      "description": "Default image.png"
+     }
+    },
+    "required": [
+     "imageId",
+     "tabId"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,586 @@
+{
+ "namespace": "remote-browser",
+ "namespaceDescription": "A cloud Chrome that runs on Anthropic's servers.",
+ "tools": [
+  {
+   "tool": "browser_batch",
+   "fullName": "mcp__remote-browser__browser_batch",
+   "deferred": false,
+   "description": "Run up to 25 browser actions in one round trip.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "actions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "input": {
+         "type": "object"
+        }
+       },
+       "required": [
+        "name",
+        "input"
+       ]
+      }
+     }
+    },
+    "required": [
+     "actions"
+    ]
+   }
+  },
+  {
+   "tool": "browser_click",
+   "fullName": "mcp__remote-browser__browser_click",
+   "deferred": false,
+   "description": "Click an element.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "target": {
+      "type": "string",
+      "description": "Snapshot ref plus a description"
+     },
+     "button": {
+      "type": "string",
+      "enum": [
+       "left",
+       "right",
+       "middle"
+      ]
+     },
+     "doubleClick": {
+      "type": "boolean"
+     },
+     "modifiers": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "Alt",
+        "Control",
+        "ControlOrMeta",
+        "Meta",
+        "Shift"
+       ]
+      }
+     },
+     "action_summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "target"
+    ]
+   }
+  },
+  {
+   "tool": "browser_close_file_chooser",
+   "fullName": "mcp__remote-browser__browser_close_file_chooser",
+   "deferred": false,
+   "description": "Close an open file chooser without a file.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "tool": "browser_drag",
+   "fullName": "mcp__remote-browser__browser_drag",
+   "deferred": false,
+   "description": "Drag one element onto another.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "from": {
+      "type": "string"
+     },
+     "to": {
+      "type": "string"
+     },
+     "action_summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "from",
+     "to"
+    ]
+   }
+  },
+  {
+   "tool": "browser_fill_form",
+   "fullName": "mcp__remote-browser__browser_fill_form",
+   "deferred": false,
+   "description": "Fill several fields. Never passwords.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "fields": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "target": {
+         "type": "string"
+        },
+        "value": {
+         "type": "string"
+        },
+        "type": {
+         "type": "string",
+         "enum": [
+          "textbox",
+          "checkbox",
+          "radio",
+          "combobox",
+          "slider"
+         ]
+        }
+       },
+       "required": [
+        "target",
+        "value"
+       ]
+      }
+     },
+     "action_summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "fields"
+    ]
+   }
+  },
+  {
+   "tool": "browser_form_request",
+   "fullName": "mcp__remote-browser__browser_form_request",
+   "deferred": false,
+   "description": "Ask the user to enter a sign-in on a secure card.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tab_url": {
+      "type": "string"
+     },
+     "fields": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "with_username": {
+      "type": "boolean"
+     },
+     "first_step": {
+      "type": "boolean"
+     },
+     "named_user": {
+      "type": "string"
+     },
+     "with_code": {
+      "type": "boolean"
+     },
+     "found_code": {
+      "type": "string"
+     },
+     "found_in": {
+      "type": "string",
+      "enum": [
+       "mail",
+       "message",
+       "doc",
+       "user"
+      ]
+     },
+     "found_with": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "tab_url"
+    ]
+   }
+  },
+  {
+   "tool": "browser_form_status",
+   "fullName": "mcp__remote-browser__browser_form_status",
+   "deferred": false,
+   "description": "Read the state of a sign-in card.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "request_id": {
+      "type": "string"
+     },
+     "password_accepted": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  {
+   "tool": "browser_handle_dialog",
+   "fullName": "mcp__remote-browser__browser_handle_dialog",
+   "deferred": false,
+   "description": "Accept or dismiss a page dialog.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "accept": {
+      "type": "boolean"
+     },
+     "promptText": {
+      "type": "string"
+     },
+     "action_summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "tool": "browser_hover",
+   "fullName": "mcp__remote-browser__browser_hover",
+   "deferred": false,
+   "description": "Hover over an element.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "target": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "target"
+    ]
+   }
+  },
+  {
+   "tool": "browser_navigate",
+   "fullName": "mcp__remote-browser__browser_navigate",
+   "deferred": false,
+   "description": "Open a URL.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "url"
+    ]
+   }
+  },
+  {
+   "tool": "browser_navigate_back",
+   "fullName": "mcp__remote-browser__browser_navigate_back",
+   "deferred": false,
+   "description": "Go back one page.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "tool": "browser_press_and_hold",
+   "fullName": "mcp__remote-browser__browser_press_and_hold",
+   "deferred": false,
+   "description": "Hold the mouse button on an element.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "target": {
+      "type": "string"
+     },
+     "seconds": {
+      "type": "number",
+      "description": "Max 10"
+     },
+     "action_summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "target",
+     "seconds"
+    ]
+   }
+  },
+  {
+   "tool": "browser_press_key",
+   "fullName": "mcp__remote-browser__browser_press_key",
+   "deferred": false,
+   "description": "Press a key.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "type": "string"
+     },
+     "seconds": {
+      "type": "number"
+     },
+     "action_summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "key"
+    ]
+   }
+  },
+  {
+   "tool": "browser_resize",
+   "fullName": "mcp__remote-browser__browser_resize",
+   "deferred": false,
+   "description": "Resize the window.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "width": {
+      "type": "number",
+      "description": "500-1920"
+     },
+     "height": {
+      "type": "number",
+      "description": "600-992"
+     }
+    },
+    "required": [
+     "width",
+     "height"
+    ]
+   }
+  },
+  {
+   "tool": "browser_select_option",
+   "fullName": "mcp__remote-browser__browser_select_option",
+   "deferred": false,
+   "description": "Pick from a dropdown.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "target": {
+      "type": "string"
+     },
+     "values": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "action_summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "target",
+     "values"
+    ]
+   }
+  },
+  {
+   "tool": "browser_snapshot",
+   "fullName": "mcp__remote-browser__browser_snapshot",
+   "deferred": false,
+   "description": "Accessibility snapshot of the page.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "ref": {
+      "type": "string"
+     },
+     "depth": {
+      "type": "integer"
+     },
+     "filter": {
+      "type": "string",
+      "enum": [
+       "interactive"
+      ]
+     },
+     "find": {
+      "type": "string"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "max_chars": {
+      "type": "integer"
+     }
+    }
+   }
+  },
+  {
+   "tool": "browser_solve_captcha",
+   "fullName": "mcp__remote-browser__browser_solve_captcha",
+   "deferred": false,
+   "description": "Ask the user whether a CAPTCHA may be tried. Solves nothing itself.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "site": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "site"
+    ]
+   }
+  },
+  {
+   "tool": "browser_tabs",
+   "fullName": "mcp__remote-browser__browser_tabs",
+   "deferred": false,
+   "description": "List, open, close or select tabs.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "list",
+       "new",
+       "close",
+       "select"
+      ]
+     },
+     "index": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "action"
+    ]
+   }
+  },
+  {
+   "tool": "browser_take_screenshot",
+   "fullName": "mcp__remote-browser__browser_take_screenshot",
+   "deferred": false,
+   "description": "Screenshot the page, an element or a region.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "target": {
+      "type": "string"
+     },
+     "fullPage": {
+      "type": "boolean"
+     },
+     "region": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     },
+     "scale": {
+      "type": "number"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "png",
+       "jpeg"
+      ]
+     },
+     "save": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  {
+   "tool": "browser_type",
+   "fullName": "mcp__remote-browser__browser_type",
+   "deferred": false,
+   "description": "Type into an element. Never passwords.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "target": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     },
+     "slowly": {
+      "type": "boolean"
+     },
+     "submit": {
+      "type": "boolean"
+     },
+     "action_summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "target",
+     "text"
+    ]
+   }
+  },
+  {
+   "tool": "browser_wait_for",
+   "fullName": "mcp__remote-browser__browser_wait_for",
+   "deferred": false,
+   "description": "Wait for text or time.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "textGone": {
+      "type": "string"
+     },
+     "time": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  {
+   "tool": "browser_drag_to_offset",
+   "fullName": "mcp__remote-browser__browser_drag_to_offset",
+   "deferred": true,
+   "description": "Drag an element by a pixel distance, for sliders and knobs.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "target": {
+      "type": "string",
+      "description": "Snapshot ref plus a description"
+     },
+     "dx": {
+      "type": "number",
+      "description": "Max 2000 either way"
+     },
+     "dy": {
+      "type": "number",
+      "description": "Max 2000 either way"
+     },
+     "action_summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "target",
+     "dx",
+     "dy"
+    ]
+   }
+  }
+ ]
+}

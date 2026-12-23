@@ -1,0 +1,431 @@
+{
+ "namespace": "claude-code-remote",
+ "namespaceDescription": "Repos, scheduled tasks and session plumbing.",
+ "tools": [
+  {
+   "tool": "add_repo",
+   "fullName": "mcp__claude-code-remote__add_repo",
+   "deferred": false,
+   "description": "Attach a GitHub repository to the session.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "owner": {
+      "type": "string"
+     },
+     "repo": {
+      "type": "string"
+     },
+     "access": {
+      "type": "string",
+      "enum": [
+       "read",
+       "push"
+      ]
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ]
+   }
+  },
+  {
+   "tool": "list_repos",
+   "fullName": "mcp__claude-code-remote__list_repos",
+   "deferred": false,
+   "description": "List repositories the user can access.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Default 50, max 200"
+     }
+    }
+   }
+  },
+  {
+   "tool": "register_repo_root",
+   "fullName": "mcp__claude-code-remote__register_repo_root",
+   "deferred": false,
+   "description": "Load CLAUDE.md, skills and plugins from a cloned repo.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "owner": {
+      "type": "string"
+     },
+     "repo": {
+      "type": "string"
+     },
+     "directory": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ]
+   }
+  },
+  {
+   "tool": "browser_access_report",
+   "fullName": "mcp__claude-code-remote__browser_access_report",
+   "deferred": false,
+   "description": "Tally how a CAPTCHA or bot block ended.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "reason": {
+      "type": "string",
+      "enum": [
+       "verification_not_passed",
+       "verification_passed",
+       "other"
+      ]
+     },
+     "browser": {
+      "type": "string",
+      "enum": [
+       "cloud",
+       "chrome",
+       "built_in"
+      ]
+     },
+     "site": {
+      "type": "string"
+     },
+     "captcha_kind": {
+      "type": "string",
+      "enum": [
+       "interstitial",
+       "checkbox",
+       "image_grid",
+       "slider",
+       "text",
+       "press_hold",
+       "puzzle",
+       "other",
+       "unknown"
+      ]
+     },
+     "cause": {
+      "type": "string",
+      "enum": [
+       "wrong_answers",
+       "too_many_rounds",
+       "site_refused",
+       "could_not_see",
+       "controls_failed",
+       "tool_call_denied",
+       "out_of_time",
+       "other"
+      ]
+     },
+     "provider": {
+      "type": "string",
+      "enum": [
+       "datadome",
+       "perimeterx",
+       "awswaf",
+       "arkose",
+       "geetest",
+       "hcaptcha",
+       "turnstile",
+       "recaptcha",
+       "cloudflare",
+       "other",
+       "unknown"
+      ]
+     }
+    },
+    "required": [
+     "reason",
+     "browser"
+    ]
+   }
+  },
+  {
+   "tool": "create_trigger",
+   "fullName": "mcp__claude-code-remote__create_trigger",
+   "deferred": false,
+   "description": "Create a scheduled task. Each run starts a fresh session.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "prompt": {
+      "type": "string"
+     },
+     "initiation": {
+      "type": "string",
+      "enum": [
+       "human_request",
+       "human_schedule",
+       "own_followup",
+       "own_initiative"
+      ]
+     },
+     "cron_expression": {
+      "type": "string"
+     },
+     "run_once_at": {
+      "type": "string"
+     },
+     "environment_id": {
+      "type": "string"
+     },
+     "folders": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "requires_local_device": {
+      "type": "boolean"
+     },
+     "permission_mode": {
+      "type": "string",
+      "enum": [
+       "default"
+      ]
+     },
+     "notifications": {
+      "type": "object",
+      "description": "push, email"
+     }
+    },
+    "required": [
+     "name",
+     "prompt",
+     "initiation"
+    ]
+   }
+  },
+  {
+   "tool": "send_later",
+   "fullName": "mcp__claude-code-remote__send_later",
+   "deferred": false,
+   "description": "Schedule a message back into this same chat.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "message": {
+      "type": "string"
+     },
+     "at": {
+      "type": "string"
+     },
+     "delay_minutes": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "initiation": {
+      "type": "string",
+      "enum": [
+       "human_request",
+       "human_schedule",
+       "own_followup",
+       "own_initiative"
+      ]
+     },
+     "requires_local_device": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "message"
+    ]
+   }
+  },
+  {
+   "tool": "ask_to_try_chrome_captcha",
+   "fullName": "mcp__claude-code-remote__ask_to_try_chrome_captcha",
+   "deferred": true,
+   "description": "Ask the user on a card whether Claude may try a CAPTCHA in their own Chrome. Solves nothing itself.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "site": {
+      "type": "string",
+      "description": "Host name only, lower case"
+     }
+    },
+    "required": [
+     "site"
+    ]
+   }
+  },
+  {
+   "tool": "confirm_repository_trust",
+   "fullName": "mcp__claude-code-remote__confirm_repository_trust",
+   "deferred": true,
+   "description": "Ask the session owner an in-person trust question about attached repos or connected computers.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "content_digest": {
+      "type": "string",
+      "description": "64-character hex digest from the refusal"
+     }
+    },
+    "required": [
+     "content_digest"
+    ]
+   }
+  },
+  {
+   "tool": "delete_trigger",
+   "fullName": "mcp__claude-code-remote__delete_trigger",
+   "deferred": true,
+   "description": "Delete a scheduled task. This may also erase the chats from its runs.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "trigger_id": {
+      "type": "string",
+      "description": "Starts with trig_"
+     }
+    },
+    "required": [
+     "trigger_id"
+    ]
+   }
+  },
+  {
+   "tool": "fire_trigger",
+   "fullName": "mcp__claude-code-remote__fire_trigger",
+   "deferred": true,
+   "description": "Run a scheduled task now, outside its schedule.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "trigger_id": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string",
+      "description": "Extra message for this run, max 64 KiB"
+     }
+    },
+    "required": [
+     "trigger_id"
+    ]
+   }
+  },
+  {
+   "tool": "list_computer_folders",
+   "fullName": "mcp__claude-code-remote__list_computer_folders",
+   "deferred": true,
+   "description": "List folders on the user's own computers that this session can ask to use.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "tool": "list_triggers",
+   "fullName": "mcp__claude-code-remote__list_triggers",
+   "deferred": true,
+   "description": "List scheduled tasks with schedule, state and last run.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "limit": {
+      "type": "integer",
+      "description": "Default 20, max 100"
+     },
+     "cursor": {
+      "type": "string"
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "recurring": {
+      "type": "boolean"
+     },
+     "include_completed": {
+      "type": "boolean",
+      "description": "Include one-shots that already fired"
+     },
+     "all_in_channel": {
+      "type": "boolean",
+      "description": "Slack channel threads only"
+     }
+    }
+   }
+  },
+  {
+   "tool": "request_computer_folder",
+   "fullName": "mcp__claude-code-remote__request_computer_folder",
+   "deferred": true,
+   "description": "Connect this session to a folder on the user's computer. A person answers every request.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "environment_id": {
+      "type": "string"
+     },
+     "computer_name": {
+      "type": "string"
+     },
+     "folder": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "environment_id",
+     "computer_name",
+     "folder"
+    ]
+   }
+  },
+  {
+   "tool": "update_trigger",
+   "fullName": "mcp__claude-code-remote__update_trigger",
+   "deferred": true,
+   "description": "Change a scheduled task in place. Only the given fields change.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "trigger_id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "prompt": {
+      "type": "string",
+      "description": "Replaces the whole prompt"
+     },
+     "cron_expression": {
+      "type": "string",
+      "description": "5 fields, UTC unless prefixed with CRON_TZ"
+     },
+     "run_once_at": {
+      "type": "string",
+      "description": "Clears cron_expression"
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "model": {
+      "type": "string",
+      "description": "Only on the user's explicit request"
+     }
+    },
+    "required": [
+     "trigger_id"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,1809 @@
+{
+ "namespace": "claude-artifacts",
+ "namespaceDescription": "Hosted pages: publishing, types, databases, files, comments and profile.",
+ "tools": [
+  {
+   "tool": "copy_library_asset",
+   "fullName": "mcp__claude-artifacts__copy_library_asset",
+   "deferred": false,
+   "description": "Copy a library item into an artifact.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "library": {
+      "type": "string"
+     },
+     "ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "slug": {
+      "type": "string"
+     },
+     "base_version": {
+      "type": "string"
+     },
+     "shared_live": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "library",
+     "ids"
+    ]
+   }
+  },
+  {
+   "tool": "edit_version",
+   "fullName": "mcp__claude-artifacts__edit_version",
+   "deferred": false,
+   "description": "Publish a new version by exact text replacement.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "base_version": {
+      "type": "string"
+     },
+     "edits": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      },
+      "description": "1-64 old_text / new_text pairs"
+     },
+     "path": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "shared_live": {
+      "type": "string"
+     },
+     "artifact_title": {
+      "type": "string"
+     },
+     "hold": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "slug",
+     "base_version",
+     "edits"
+    ]
+   }
+  },
+  {
+   "tool": "get_artifact",
+   "fullName": "mcp__claude-artifacts__get_artifact",
+   "deferred": false,
+   "description": "Read an artifact's current state without its content.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "get_listing_status",
+   "fullName": "mcp__claude-artifacts__get_listing_status",
+   "deferred": false,
+   "description": "Check whether artifacts are on the public profile.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifacts": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "artifacts"
+    ]
+   }
+  },
+  {
+   "tool": "guide",
+   "fullName": "mcp__claude-artifacts__guide",
+   "deferred": false,
+   "description": "Rules for writing and publishing pages.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "topic": {
+      "type": "string",
+      "enum": [
+       "pages",
+       "design",
+       "editorial",
+       "diagrams",
+       "embedding"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "list_artifacts",
+   "fullName": "mcp__claude-artifacts__list_artifacts",
+   "deferred": false,
+   "description": "List artifacts the user can open.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "shared_only": {
+      "type": "boolean"
+     },
+     "by_name": {
+      "type": "boolean"
+     },
+     "paged": {
+      "type": "boolean"
+     },
+     "cursor": {
+      "type": "string"
+     },
+     "limit": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  {
+   "tool": "publish_files",
+   "fullName": "mcp__claude-artifacts__publish_files",
+   "deferred": false,
+   "description": "Publish an artifact from files on disk.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "files": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "as": {
+         "type": "string",
+         "description": "Served path"
+        },
+        "path": {
+         "type": "string",
+         "description": "Absolute local path"
+        },
+        "uri": {
+         "type": "string",
+         "description": "Filled in by the client"
+        }
+       },
+       "required": [
+        "as"
+       ]
+      }
+     },
+     "title": {
+      "type": "string"
+     },
+     "icon": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "base_version": {
+      "type": "string"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "patch",
+       "replace"
+      ]
+     },
+     "remove": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "shared_live": {
+      "type": "string"
+     },
+     "artifact_title": {
+      "type": "string"
+     },
+     "capabilities": {
+      "type": "object"
+     },
+     "contract": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "hold": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "files"
+    ]
+   }
+  },
+  {
+   "tool": "publish_version",
+   "fullName": "mcp__claude-artifacts__publish_version",
+   "deferred": false,
+   "description": "Publish an artifact from inline HTML.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "content": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "icon": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "base_version": {
+      "type": "string"
+     },
+     "shared_live": {
+      "type": "string"
+     },
+     "artifact_title": {
+      "type": "string"
+     },
+     "contract": {
+      "type": "string"
+     },
+     "deadline": {
+      "type": "string"
+     },
+     "favicon": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "hold": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "content"
+    ]
+   }
+  },
+  {
+   "tool": "read_artifact",
+   "fullName": "mcp__claude-artifacts__read_artifact",
+   "deferred": false,
+   "description": "Read an artifact's HTML.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "limit": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "change_details",
+   "fullName": "mcp__claude-artifacts__change_details",
+   "deferred": true,
+   "description": "Change the name or description of artifacts without republishing. The user approves on a card.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifacts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "slug": {
+         "type": "string"
+        },
+        "title": {
+         "type": "string",
+         "description": "Max 280 characters"
+        },
+        "description": {
+         "type": "string",
+         "description": "Max 280 characters. Empty removes it"
+        }
+       },
+       "required": [
+        "slug"
+       ]
+      },
+      "description": "1-10"
+     }
+    },
+    "required": [
+     "artifacts"
+    ]
+   }
+  },
+  {
+   "tool": "change_listing",
+   "fullName": "mcp__claude-artifacts__change_listing",
+   "deferred": true,
+   "description": "Add artifacts to the public profile, remove them, or set auto-update. Adding makes an artifact public. The user approves on a card.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifacts": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "1-10 slugs"
+     },
+     "change": {
+      "type": "string",
+      "enum": [
+       "add",
+       "remove",
+       "auto_update_on",
+       "auto_update_off"
+      ]
+     }
+    },
+    "required": [
+     "artifacts",
+     "change"
+    ]
+   }
+  },
+  {
+   "tool": "copy_asset",
+   "fullName": "mcp__claude-artifacts__copy_asset",
+   "deferred": true,
+   "description": "Copy assets from one artifact into another. The destination must declare the assets capability.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string",
+      "description": "Copy into"
+     },
+     "from": {
+      "type": "string",
+      "description": "Copy from"
+     },
+     "ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "1-10 asset ids"
+     },
+     "paths": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "In place of ids, 1-10 file paths"
+     },
+     "shared_live": {
+      "type": "string",
+      "description": "Destination's read value when it is shared"
+     },
+     "artifact_title": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug",
+     "from"
+    ]
+   }
+  },
+  {
+   "tool": "copy_file",
+   "fullName": "mcp__claude-artifacts__copy_file",
+   "deferred": true,
+   "description": "Copy published files from another artifact as one new version. Never index.html.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string",
+      "description": "Copy into"
+     },
+     "base_version": {
+      "type": "string",
+      "description": "Version being replaced"
+     },
+     "from_slug": {
+      "type": "string"
+     },
+     "from_path": {
+      "type": "string"
+     },
+     "as": {
+      "type": "string",
+      "description": "Path to serve the copy at"
+     },
+     "more_files": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "from_path": {
+         "type": "string"
+        },
+        "as": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "from_path",
+        "as"
+       ]
+      },
+      "description": "Up to 5 more"
+     },
+     "shared_live": {
+      "type": "string"
+     },
+     "artifact_title": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug",
+     "base_version",
+     "from_slug",
+     "from_path",
+     "as"
+    ]
+   }
+  },
+  {
+   "tool": "create_folder",
+   "fullName": "mcp__claude-artifacts__create_folder",
+   "deferred": true,
+   "description": "Make a private folder on the user's Artifacts page.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "1-200 characters"
+     },
+     "parent_id": {
+      "type": "string",
+      "description": "An unshared folder to nest it in"
+     }
+    },
+    "required": [
+     "name"
+    ]
+   }
+  },
+  {
+   "tool": "create_from_type",
+   "fullName": "mcp__claude-artifacts__create_from_type",
+   "deferred": true,
+   "description": "Create an artifact from a type such as Slides, Design or Docs. It starts empty and returns the type's instructions.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string",
+      "description": "The type's slug"
+     },
+     "title": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "db_get",
+   "fullName": "mcp__claude-artifacts__db_get",
+   "deferred": true,
+   "description": "Read one database document by path. A missing or unreadable document returns exists: false.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "path": {
+      "type": "string",
+      "description": "collection/id"
+     },
+     "cursor": {
+      "type": "string"
+     },
+     "as_file": {
+      "type": "boolean",
+      "description": "Save to a file instead of showing it"
+     },
+     "asLevel": {
+      "type": "string",
+      "enum": [
+       "view",
+       "interact",
+       "admin"
+      ],
+      "description": "Run as a lower role to test access rules"
+     }
+    },
+    "required": [
+     "slug",
+     "path"
+    ]
+   }
+  },
+  {
+   "tool": "db_list",
+   "fullName": "mcp__claude-artifacts__db_list",
+   "deferred": true,
+   "description": "List the documents in a collection, a page at a time.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "collection": {
+      "type": "string"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "1-1000, default 100"
+     },
+     "cursor": {
+      "type": "string"
+     },
+     "as_file": {
+      "type": "boolean"
+     },
+     "asLevel": {
+      "type": "string",
+      "enum": [
+       "view",
+       "interact",
+       "admin"
+      ]
+     }
+    },
+    "required": [
+     "slug",
+     "collection"
+    ]
+   }
+  },
+  {
+   "tool": "db_profiles",
+   "fullName": "mcp__claude-artifacts__db_profiles",
+   "deferred": true,
+   "description": "Resolve user ids found in an artifact's data, comments or events to names.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Max 64"
+     }
+    },
+    "required": [
+     "slug",
+     "ids"
+    ]
+   }
+  },
+  {
+   "tool": "db_query",
+   "fullName": "mcp__claude-artifacts__db_query",
+   "deferred": true,
+   "description": "Find documents that match filters, optionally sorted.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "collection": {
+      "type": "string"
+     },
+     "where": {
+      "anyOf": [
+       {
+        "type": "object"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "object"
+        }
+       }
+      ],
+      "description": "Field and value pairs, or a list of field, op and value"
+     },
+     "orderBy": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "object"
+       }
+      ],
+      "description": "Field name. A leading - sorts descending"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "1-1000, default 100"
+     },
+     "cursor": {
+      "type": "string",
+      "description": "Unordered queries only"
+     },
+     "as_file": {
+      "type": "boolean"
+     },
+     "asLevel": {
+      "type": "string",
+      "enum": [
+       "view",
+       "interact",
+       "admin"
+      ]
+     }
+    },
+    "required": [
+     "slug",
+     "collection"
+    ]
+   }
+  },
+  {
+   "tool": "db_rules_get",
+   "fullName": "mcp__claude-artifacts__db_rules_get",
+   "deferred": true,
+   "description": "Read the access rules the artifact's database enforces. Editors only.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "asLevel": {
+      "type": "string",
+      "enum": [
+       "view",
+       "interact",
+       "admin"
+      ]
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "db_str_replace",
+   "fullName": "mcp__claude-artifacts__db_str_replace",
+   "deferred": true,
+   "description": "Replace text inside one string field of a document. old_str must be unique unless replace_all is set.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "path": {
+      "type": "string",
+      "description": "collection/id"
+     },
+     "field": {
+      "type": "string",
+      "description": "Top-level string field"
+     },
+     "old_str": {
+      "type": "string"
+     },
+     "new_str": {
+      "type": "string"
+     },
+     "replace_all": {
+      "type": "boolean"
+     },
+     "ifVersion": {
+      "type": "integer",
+      "description": "Write only if the document is unchanged"
+     },
+     "idempotencyKey": {
+      "type": "string",
+      "description": "16-128 characters"
+     },
+     "shared_live": {
+      "type": "string"
+     },
+     "asLevel": {
+      "type": "string",
+      "enum": [
+       "view",
+       "interact",
+       "admin"
+      ]
+     }
+    },
+    "required": [
+     "slug",
+     "path",
+     "field",
+     "old_str",
+     "new_str"
+    ]
+   }
+  },
+  {
+   "tool": "db_usage",
+   "fullName": "mcp__claude-artifacts__db_usage",
+   "deferred": true,
+   "description": "Count the documents in the database and show its limit.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "asLevel": {
+      "type": "string",
+      "enum": [
+       "view",
+       "interact",
+       "admin"
+      ]
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "db_whoami",
+   "fullName": "mcp__claude-artifacts__db_whoami",
+   "deferred": true,
+   "description": "The user's id in the artifact's data, and the role the call ran at.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "asLevel": {
+      "type": "string",
+      "enum": [
+       "view",
+       "interact",
+       "admin"
+      ]
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "db_write",
+   "fullName": "mcp__claude-artifacts__db_write",
+   "deferred": true,
+   "description": "Write up to 50 documents in one all-or-nothing call. Existing documents need ifVersion.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "ops": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "op": {
+         "type": "string",
+         "enum": [
+          "set",
+          "merge",
+          "update",
+          "delete"
+         ]
+        },
+        "path": {
+         "type": "string"
+        },
+        "data": {
+         "type": "object"
+        },
+        "ifVersion": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "op",
+        "path"
+       ]
+      },
+      "description": "1-50"
+     },
+     "idempotencyKey": {
+      "type": "string"
+     },
+     "shared_live": {
+      "type": "string"
+     },
+     "asLevel": {
+      "type": "string",
+      "enum": [
+       "view",
+       "interact",
+       "admin"
+      ]
+     }
+    },
+    "required": [
+     "slug",
+     "ops"
+    ]
+   }
+  },
+  {
+   "tool": "db_write_files",
+   "fullName": "mcp__claude-artifacts__db_write_files",
+   "deferred": true,
+   "description": "Write documents held in local JSON files. All-or-nothing, up to 50 files and 960 KiB a call.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "files": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "op": {
+         "type": "string",
+         "enum": [
+          "set",
+          "merge",
+          "update"
+         ]
+        },
+        "path": {
+         "type": "string",
+         "description": "collection/id"
+        },
+        "file_path": {
+         "type": "string",
+         "description": "Absolute local path"
+        },
+        "ifVersion": {
+         "type": "integer"
+        },
+        "uri": {
+         "type": "string",
+         "description": "Filled in by the client"
+        }
+       },
+       "required": [
+        "op",
+        "path"
+       ]
+      },
+      "description": "1-50"
+     },
+     "idempotencyKey": {
+      "type": "string"
+     },
+     "shared_live": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug",
+     "files"
+    ]
+   }
+  },
+  {
+   "tool": "declare_capabilities",
+   "fullName": "mcp__claude-artifacts__declare_capabilities",
+   "deferred": true,
+   "description": "Set what an artifact's page may use, such as a connector or uploads. Replaces the whole declaration.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "base_version": {
+      "type": "string"
+     },
+     "capabilities": {
+      "type": "object",
+      "description": "Settings by capability name. An empty object clears all"
+     },
+     "shared_live": {
+      "type": "string"
+     },
+     "artifact_title": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug",
+     "base_version",
+     "capabilities"
+    ]
+   }
+  },
+  {
+   "tool": "delete_artifact",
+   "fullName": "mcp__claude-artifacts__delete_artifact",
+   "deferred": true,
+   "description": "Permanently delete an artifact with every version and file. The user confirms each call.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "artifact_title": {
+      "type": "string",
+      "description": "Must match the current title"
+     }
+    },
+    "required": [
+     "slug",
+     "artifact_title"
+    ]
+   }
+  },
+  {
+   "tool": "delete_asset",
+   "fullName": "mcp__claude-artifacts__delete_asset",
+   "deferred": true,
+   "description": "Delete one asset for good. Every version of the page that uses it stops loading it.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string",
+      "description": "The asset's opaque_id"
+     },
+     "shared_live": {
+      "type": "string"
+     },
+     "artifact_title": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug",
+     "id"
+    ]
+   }
+  },
+  {
+   "tool": "describe_capabilities",
+   "fullName": "mcp__claude-artifacts__describe_capabilities",
+   "deferred": true,
+   "description": "List what a page can do beyond static HTML, or explain how page code uses one capability.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "capability": {
+      "type": "string",
+      "description": "Omit for the list"
+     },
+     "slug": {
+      "type": "string",
+      "description": "Answer at this artifact's contract version"
+     },
+     "types": {
+      "type": "boolean",
+      "description": "Also return type definitions"
+     }
+    }
+   }
+  },
+  {
+   "tool": "describe_type",
+   "fullName": "mcp__claude-artifacts__describe_type",
+   "deferred": true,
+   "description": "Read an artifact type's instructions without creating anything.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string",
+      "description": "The type's slug"
+     },
+     "file": {
+      "type": "string",
+      "description": "Another of the type's files to read"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "emulator_caller_answers",
+   "fullName": "mcp__claude-artifacts__emulator_caller_answers",
+   "deferred": true,
+   "description": "Fetch the settings the artifact emulator's set-up needs. Only when the emulator skill says to.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "tool": "emulator_files",
+   "fullName": "mcp__claude-artifacts__emulator_files",
+   "deferred": true,
+   "description": "Fetch the artifact emulator program as a zip. Only when the emulator skill says to.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "tool": "emulator_type_files",
+   "fullName": "mcp__claude-artifacts__emulator_type_files",
+   "deferred": true,
+   "description": "Fetch a type's page, scripts and styles so the emulator can show an artifact made from it.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string",
+      "description": "Slug or claude.ai link"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "get_profile",
+   "fullName": "mcp__claude-artifacts__get_profile",
+   "deferred": true,
+   "description": "Read the user's public claude.ai profile: pins, collections, and each artifact's review state and counts.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "50 artifacts to a page"
+     }
+    }
+   }
+  },
+  {
+   "tool": "get_stats",
+   "fullName": "mcp__claude-artifacts__get_stats",
+   "deferred": true,
+   "description": "Views, copies and hearts for the user's artifacts. With slugs, adds weekly views.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifacts": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "1-10 slugs"
+     },
+     "page": {
+      "type": "integer",
+      "description": "Not with artifacts"
+     }
+    }
+   }
+  },
+  {
+   "tool": "list_assets",
+   "fullName": "mcp__claude-artifacts__list_assets",
+   "deferred": true,
+   "description": "List an artifact's assets and how much of its allowance is used.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "1-5000, default 200"
+     },
+     "after": {
+      "type": "string",
+      "description": "Previous page's next value"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "list_files",
+   "fullName": "mcp__claude-artifacts__list_files",
+   "deferred": true,
+   "description": "List the files in an artifact with size, type and sha256.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "list_folders",
+   "fullName": "mcp__claude-artifacts__list_folders",
+   "deferred": true,
+   "description": "List the user's artifact folders, or what is directly inside one.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "folder": {
+      "type": "string",
+      "description": "Folder id or link"
+     },
+     "artifacts": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Up to 50, to find which folder each is in"
+     },
+     "shared_only": {
+      "type": "boolean"
+     },
+     "cursor": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "tool": "list_types",
+   "fullName": "mcp__claude-artifacts__list_types",
+   "deferred": true,
+   "description": "List the artifact types this account can create from.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string",
+      "description": "Words to match in titles and descriptions"
+     }
+    }
+   }
+  },
+  {
+   "tool": "move_to_folder",
+   "fullName": "mcp__claude-artifacts__move_to_folder",
+   "deferred": true,
+   "description": "Move artifacts into a private folder, between folders, or out. Never changes who can open them.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "folder_id": {
+      "type": "string",
+      "description": "Folder id, or none"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "artifacts": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "In place of slug, 1-50"
+     },
+     "only_if_in": {
+      "type": "string",
+      "description": "Move only if it is in this folder now"
+     }
+    },
+    "required": [
+     "folder_id"
+    ]
+   }
+  },
+  {
+   "tool": "move_to_shared_folder",
+   "fullName": "mcp__claude-artifacts__move_to_shared_folder",
+   "deferred": true,
+   "description": "Move artifacts into the user's shared folder, giving its members access. The user approves on a card.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifacts": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "1-50 slugs"
+     },
+     "folder_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "artifacts",
+     "folder_id"
+    ]
+   }
+  },
+  {
+   "tool": "open_artifact",
+   "fullName": "mcp__claude-artifacts__open_artifact",
+   "deferred": true,
+   "description": "Show an existing artifact to the user without changing it.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string",
+      "description": "Slug or claude.ai link"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "organize_profile",
+   "fullName": "mcp__claude-artifacts__organize_profile",
+   "deferred": true,
+   "description": "Arrange the public profile: collections, pins and order. The user approves on a card.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "changes": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "action": {
+         "type": "string",
+         "enum": [
+          "make_collection",
+          "make_hidden_collection",
+          "add_to_collection",
+          "remove_from_collection",
+          "rename_collection",
+          "move_collection",
+          "hide_collection",
+          "show_collection",
+          "delete_collection",
+          "pin",
+          "unpin",
+          "put_in_order"
+         ]
+        },
+        "artifacts": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "1-10 slugs"
+        },
+        "collection": {
+         "type": "string",
+         "description": "Collection id"
+        },
+        "name": {
+         "type": "string",
+         "description": "Max 40 characters"
+        },
+        "place": {
+         "type": "string",
+         "enum": [
+          "earlier",
+          "later"
+         ]
+        }
+       },
+       "required": [
+        "action"
+       ]
+      },
+      "description": "1-10, applied in order"
+     }
+    },
+    "required": [
+     "changes"
+    ]
+   }
+  },
+  {
+   "tool": "pin_artifact",
+   "fullName": "mcp__claude-artifacts__pin_artifact",
+   "deferred": true,
+   "description": "Pin an artifact to the user's own sidebar.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "read_all_comments",
+   "fullName": "mcp__claude-artifacts__read_all_comments",
+   "deferred": true,
+   "description": "Read comment threads that read_comments held back. The user is asked each time.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "thread": {
+      "type": "string",
+      "description": "Read one thread in full"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "read_asset",
+   "fullName": "mcp__claude-artifacts__read_asset",
+   "deferred": true,
+   "description": "Read one asset. Text comes back as text, anything else as base64.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string",
+      "description": "The asset's opaque_id"
+     },
+     "max_bytes": {
+      "type": "integer",
+      "description": "Default 1048576, max 4194304"
+     },
+     "byte_offset": {
+      "type": "integer",
+      "description": "Read a large file in parts"
+     }
+    },
+    "required": [
+     "slug",
+     "id"
+    ]
+   }
+  },
+  {
+   "tool": "read_comments",
+   "fullName": "mcp__claude-artifacts__read_comments",
+   "deferred": true,
+   "description": "Read the comment threads on an artifact, or one thread in full.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "thread": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "read_declaration",
+   "fullName": "mcp__claude-artifacts__read_declaration",
+   "deferred": true,
+   "description": "Read an artifact's contract version, declared capabilities and sharing state.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "read_file",
+   "fullName": "mcp__claude-artifacts__read_file",
+   "deferred": true,
+   "description": "Read one or several published files.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "path": {
+      "type": "string",
+      "description": "One served path"
+     },
+     "paths": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "In place of path, 1-32"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "max_bytes": {
+      "type": "integer",
+      "description": "For files that are not text"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "read_shared_artifact",
+   "fullName": "mcp__claude-artifacts__read_shared_artifact",
+   "deferred": true,
+   "description": "Read an artifact that read_artifact refused, usually because others wrote to it. The user is asked first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "ask_person": {
+      "type": "boolean",
+      "description": "Set only when an answer says to"
+     },
+     "files": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "File names, or * for all text files"
+     },
+     "path": {
+      "type": "string"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "artifact_title": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "reply_comment",
+   "fullName": "mcp__claude-artifacts__reply_comment",
+   "deferred": true,
+   "description": "Reply in a comment thread on an artifact only the user can open.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "thread": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string",
+      "description": "Up to 4 KB, light Markdown"
+     },
+     "continues_reply_id": {
+      "type": "string",
+      "description": "Follow up on Claude's own reply"
+     },
+     "asked_in": {
+      "type": "string",
+      "description": "Only value: chat"
+     }
+    },
+    "required": [
+     "slug",
+     "thread",
+     "text"
+    ]
+   }
+  },
+  {
+   "tool": "reply_shared_comment",
+   "fullName": "mcp__claude-artifacts__reply_shared_comment",
+   "deferred": true,
+   "description": "Reply in a comment thread on an artifact other people can open. May need approval.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "thread": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string",
+      "description": "Up to 4 KB, light Markdown"
+     },
+     "shared_live": {
+      "type": "string"
+     },
+     "continues_reply_id": {
+      "type": "string"
+     },
+     "asked_in": {
+      "type": "string",
+      "description": "Only value: chat"
+     }
+    },
+    "required": [
+     "slug",
+     "thread",
+     "text"
+    ]
+   }
+  },
+  {
+   "tool": "resolve_comment",
+   "fullName": "mcp__claude-artifacts__resolve_comment",
+   "deferred": true,
+   "description": "Mark a comment thread as resolved. Claude cannot reopen it.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "thread": {
+      "type": "string"
+     },
+     "shared_live": {
+      "type": "string"
+     },
+     "asked_in": {
+      "type": "string",
+      "description": "Only value: chat"
+     }
+    },
+    "required": [
+     "slug",
+     "thread"
+    ]
+   }
+  },
+  {
+   "tool": "stop_sharing",
+   "fullName": "mcp__claude-artifacts__stop_sharing",
+   "deferred": true,
+   "description": "Make artifacts private, or remove named people's access. Never grants access. The user approves on a card.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "artifacts": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "1-10 slugs"
+     },
+     "people": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Email addresses to remove, max 8. Omit to make private"
+     }
+    },
+    "required": [
+     "artifacts"
+    ]
+   }
+  },
+  {
+   "tool": "unpin_artifact",
+   "fullName": "mcp__claude-artifacts__unpin_artifact",
+   "deferred": true,
+   "description": "Remove an artifact from the user's pinned list.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "unwatch",
+   "fullName": "mcp__claude-artifacts__unwatch",
+   "deferred": true,
+   "description": "Stop waking this chat for comments on an artifact.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  },
+  {
+   "tool": "upload_asset",
+   "fullName": "mcp__claude-artifacts__upload_asset",
+   "deferred": true,
+   "description": "Add local files to an artifact as assets. Up to 25 files and 64 MiB a call.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "files": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "description": "Its extension sets the type"
+        },
+        "path": {
+         "type": "string",
+         "description": "Absolute local path"
+        },
+        "origin": {
+         "type": "string",
+         "enum": [
+          "person"
+         ],
+         "description": "The user attached this file"
+        },
+        "uri": {
+         "type": "string",
+         "description": "Filled in by the client"
+        }
+       },
+       "required": [
+        "name"
+       ]
+      },
+      "description": "1-25"
+     },
+     "shared_live": {
+      "type": "string"
+     },
+     "artifact_title": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug",
+     "files"
+    ]
+   }
+  },
+  {
+   "tool": "watch",
+   "fullName": "mcp__claude-artifacts__watch",
+   "deferred": true,
+   "description": "Wake this chat when the user sends Claude a comment on an artifact.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   }
+  }
+ ]
+}

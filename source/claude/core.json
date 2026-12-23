@@ -1,0 +1,1209 @@
+{
+ "namespace": "core",
+ "namespaceDescription": "Built into the harness: files, shell, web, tasks, skills and tool loading.",
+ "tools": [
+  {
+   "tool": "Agent",
+   "fullName": "Agent",
+   "deferred": false,
+   "description": "Launch a sub-agent for multi-step work. Only used when the user asks for one. Runs in the background by default.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "description": {
+      "type": "string",
+      "description": "3-5 word label"
+     },
+     "prompt": {
+      "type": "string"
+     },
+     "subagent_type": {
+      "type": "string",
+      "description": "claude, Explore, general-purpose, Plan, statusline-setup, or fork"
+     },
+     "model": {
+      "type": "string",
+      "enum": [
+       "sonnet",
+       "opus",
+       "haiku",
+       "fable"
+      ]
+     },
+     "effort": {
+      "type": "string",
+      "enum": [
+       "low",
+       "medium",
+       "high",
+       "xhigh",
+       "max"
+      ]
+     },
+     "isolation": {
+      "type": "string",
+      "enum": [
+       "worktree",
+       "remote"
+      ]
+     },
+     "run_in_background": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "description",
+     "prompt"
+    ]
+   }
+  },
+  {
+   "tool": "AskUserQuestion",
+   "fullName": "AskUserQuestion",
+   "deferred": false,
+   "description": "Show a question card. Choice, free-text and number questions.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "questions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "question": {
+         "type": "string"
+        },
+        "header": {
+         "type": "string",
+         "description": "Chip label, max 12 chars"
+        },
+        "options": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         },
+         "description": "2-4 options, each label, description, preview"
+        },
+        "multiSelect": {
+         "type": "boolean"
+        },
+        "kind": {
+         "type": "string",
+         "enum": [
+          "choice",
+          "text",
+          "number"
+         ]
+        },
+        "min": {
+         "type": "number"
+        },
+        "max": {
+         "type": "number"
+        },
+        "step": {
+         "type": "number"
+        },
+        "defaultValue": {
+         "type": "number"
+        },
+        "unit": {
+         "type": "string"
+        },
+        "placeholder": {
+         "type": "string"
+        },
+        "description": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "question",
+        "header",
+        "options",
+        "multiSelect"
+       ]
+      },
+      "description": "1-8 items"
+     },
+     "title": {
+      "type": "string"
+     },
+     "answers": {
+      "type": "object",
+      "description": "Filled in by the host"
+     },
+     "annotations": {
+      "type": "object"
+     },
+     "metadata": {
+      "type": "object"
+     }
+    },
+    "required": [
+     "questions"
+    ]
+   }
+  },
+  {
+   "tool": "Bash",
+   "fullName": "Bash",
+   "deferred": false,
+   "description": "Run a shell command in the cloud workspace. Working directory persists between calls, shell state does not.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "timeout": {
+      "type": "number",
+      "description": "Milliseconds, max 600000 in the foreground"
+     },
+     "run_in_background": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "command"
+    ]
+   }
+  },
+  {
+   "tool": "Edit",
+   "fullName": "Edit",
+   "deferred": false,
+   "description": "Exact string replacement in a file already read in this conversation.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "file_path": {
+      "type": "string",
+      "description": "Absolute path"
+     },
+     "old_string": {
+      "type": "string",
+      "description": "Must match exactly once"
+     },
+     "new_string": {
+      "type": "string"
+     },
+     "replace_all": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "file_path",
+     "old_string",
+     "new_string"
+    ]
+   }
+  },
+  {
+   "tool": "Read",
+   "fullName": "Read",
+   "deferred": false,
+   "description": "Read a file: text, images, PDFs, notebooks.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "file_path": {
+      "type": "string"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "pages": {
+      "type": "string",
+      "description": "PDF page range, max 20 per request"
+     },
+     "allow_large": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "file_path"
+    ]
+   }
+  },
+  {
+   "tool": "Write",
+   "fullName": "Write",
+   "deferred": false,
+   "description": "Create or fully overwrite a file.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "file_path": {
+      "type": "string"
+     },
+     "content": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "file_path",
+     "content"
+    ]
+   }
+  },
+  {
+   "tool": "Skill",
+   "fullName": "Skill",
+   "deferred": false,
+   "description": "Load a skill's instructions into the turn. This is how skills get loaded.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "skill": {
+      "type": "string",
+      "description": "Exact name from the listing"
+     },
+     "args": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "skill"
+    ]
+   }
+  },
+  {
+   "tool": "ToolSearch",
+   "fullName": "ToolSearch",
+   "deferred": false,
+   "description": "Fetch full schemas for deferred tools so they become callable. This is how deferred tools get loaded.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string",
+      "description": "select:Name,Name for exact tools, plain keywords for search, +word to require a word in the name"
+     },
+     "max_results": {
+      "type": "number",
+      "description": "Default 5"
+     }
+    },
+    "required": [
+     "query"
+    ]
+   }
+  },
+  {
+   "tool": "WebFetch",
+   "fullName": "WebFetch",
+   "deferred": false,
+   "description": "Fetch a URL and answer a prompt about it with a small model. Does not run page scripts reliably.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string"
+     },
+     "prompt": {
+      "type": "string"
+     },
+     "offset": {
+      "type": "integer",
+      "description": "Read on through a long page"
+     }
+    },
+    "required": [
+     "url",
+     "prompt"
+    ]
+   }
+  },
+  {
+   "tool": "WebSearch",
+   "fullName": "WebSearch",
+   "deferred": false,
+   "description": "Search the web.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "standard",
+       "extended"
+      ]
+     },
+     "allowed_domains": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "blocked_domains": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "query",
+     "mode"
+    ]
+   }
+  },
+  {
+   "tool": "SendUserFile",
+   "fullName": "SendUserFile",
+   "deferred": false,
+   "description": "Deliver files into the conversation.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "files": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "normal",
+       "proactive"
+      ]
+     },
+     "caption": {
+      "type": "string"
+     },
+     "display": {
+      "type": "string",
+      "enum": [
+       "render",
+       "attach"
+      ]
+     }
+    },
+    "required": [
+     "files",
+     "status"
+    ]
+   }
+  },
+  {
+   "tool": "SendUserMessage",
+   "fullName": "SendUserMessage",
+   "deferred": false,
+   "description": "Send text the user reads verbatim in the middle of a task.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "message": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "message"
+    ]
+   }
+  },
+  {
+   "tool": "TaskCreate",
+   "fullName": "TaskCreate",
+   "deferred": false,
+   "description": "Add an item to the visible task list.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "subject": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "activeForm": {
+      "type": "string"
+     },
+     "metadata": {
+      "type": "object"
+     }
+    },
+    "required": [
+     "subject",
+     "description"
+    ]
+   }
+  },
+  {
+   "tool": "TaskUpdate",
+   "fullName": "TaskUpdate",
+   "deferred": false,
+   "description": "Change a task's status, text, owner or dependencies.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "taskId": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "in_progress",
+       "completed",
+       "deleted"
+      ]
+     },
+     "subject": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "activeForm": {
+      "type": "string"
+     },
+     "owner": {
+      "type": "string"
+     },
+     "addBlocks": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "addBlockedBy": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "metadata": {
+      "type": "object"
+     }
+    },
+    "required": [
+     "taskId"
+    ]
+   }
+  },
+  {
+   "tool": "ReadNotifications",
+   "fullName": "ReadNotifications",
+   "deferred": false,
+   "description": "Drain queued notifications: GitHub activity, scheduled runs, messages from other sessions.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "tool": "RefreshMcpTools",
+   "fullName": "RefreshMcpTools",
+   "deferred": false,
+   "description": "Re-query connected MCP servers for their current tool lists.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "server": {
+      "type": "string",
+      "description": "Omit for all servers"
+     }
+    }
+   }
+  },
+  {
+   "tool": "ReportFindings",
+   "fullName": "ReportFindings",
+   "deferred": false,
+   "description": "Report code-review findings as a typed list.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "findings": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "file": {
+         "type": "string"
+        },
+        "summary": {
+         "type": "string"
+        },
+        "failure_scenario": {
+         "type": "string"
+        },
+        "line": {
+         "type": "integer"
+        },
+        "category": {
+         "type": "string"
+        },
+        "severity": {
+         "type": "string",
+         "enum": [
+          "important",
+          "pre_existing",
+          "nit"
+         ]
+        },
+        "verdict": {
+         "type": "string",
+         "enum": [
+          "CONFIRMED",
+          "PLAUSIBLE"
+         ]
+        },
+        "outcome": {
+         "type": "string",
+         "enum": [
+          "fixed",
+          "skipped",
+          "no_change_needed"
+         ]
+        },
+        "short_summary": {
+         "type": "string"
+        },
+        "branch": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "file",
+        "summary",
+        "failure_scenario"
+       ]
+      },
+      "description": "Max 32"
+     },
+     "level": {
+      "type": "string",
+      "enum": [
+       "low",
+       "medium",
+       "high",
+       "xhigh",
+       "max"
+      ]
+     }
+    },
+    "required": [
+     "findings"
+    ]
+   }
+  },
+  {
+   "tool": "SearchMcpRegistry",
+   "fullName": "SearchMcpRegistry",
+   "deferred": false,
+   "description": "Search the connector registry by keyword.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "keywords": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "1-8 phrases"
+     }
+    },
+    "required": [
+     "keywords"
+    ]
+   }
+  },
+  {
+   "tool": "SuggestConnectors",
+   "fullName": "SuggestConnectors",
+   "deferred": false,
+   "description": "Resolve connector details for registry ids so the user can connect one.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "uuids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "uuids"
+    ]
+   }
+  },
+  {
+   "tool": "SearchPlugins",
+   "fullName": "SearchPlugins",
+   "deferred": false,
+   "description": "Search the plugin catalog.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "keywords": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "keywords"
+    ]
+   }
+  },
+  {
+   "tool": "SuggestPluginInstall",
+   "fullName": "SuggestPluginInstall",
+   "deferred": false,
+   "description": "Render an install card for plugins.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "contextLabel": {
+      "type": "string"
+     },
+     "plugins": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "pluginId": {
+         "type": "string"
+        },
+        "pluginName": {
+         "type": "string"
+        },
+        "description": {
+         "type": "string"
+        },
+        "skills": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        }
+       },
+       "required": [
+        "pluginId",
+        "pluginName",
+        "description"
+       ]
+      }
+     },
+     "trigger": {
+      "type": "string",
+      "enum": [
+       "user_asked",
+       "proactive"
+      ]
+     }
+    },
+    "required": [
+     "contextLabel",
+     "plugins"
+    ]
+   }
+  },
+  {
+   "tool": "SuggestSkills",
+   "fullName": "SuggestSkills",
+   "deferred": false,
+   "description": "Render a card of skills the user could add.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "keywords": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "contextLabel": {
+      "type": "string"
+     },
+     "trigger": {
+      "type": "string",
+      "enum": [
+       "user_asked",
+       "proactive"
+      ]
+     }
+    },
+    "required": [
+     "keywords"
+    ]
+   }
+  },
+  {
+   "tool": "propose_skills",
+   "fullName": "propose_skills",
+   "deferred": false,
+   "description": "Show a review card for a new or improved skill. Writes nothing by itself.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "proposals": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "kind": {
+         "type": "string",
+         "enum": [
+          "new",
+          "improvement"
+         ]
+        },
+        "description": {
+         "type": "string"
+        },
+        "skillMd": {
+         "type": "string"
+        },
+        "edits": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         },
+         "description": "old_string / new_string pairs"
+        },
+        "target": {
+         "type": "string"
+        },
+        "evidence": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "name",
+        "kind",
+        "description"
+       ]
+      },
+      "description": "Max 3"
+     }
+    },
+    "required": [
+     "proposals"
+    ]
+   }
+  },
+  {
+   "tool": "ShowOnboardingRolePicker",
+   "fullName": "ShowOnboardingRolePicker",
+   "deferred": false,
+   "description": "Show role chips during onboarding.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "tool": "enable__mcp__remote-devices__computer",
+   "fullName": "enable__mcp__remote-devices__computer",
+   "deferred": false,
+   "description": "Turn on computer use for this conversation. More tools appear afterwards.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "task": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "tool": "EnterPlanMode",
+   "fullName": "EnterPlanMode",
+   "deferred": true,
+   "description": "Switch into plan mode when the approach is genuinely unclear. Claude explores and designs a plan, and the user must consent to entering.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "tool": "ExitPlanMode",
+   "fullName": "ExitPlanMode",
+   "deferred": true,
+   "description": "Submit the finished plan for approval on a card. If approved, plan mode ends and Claude carries it out. If declined, Claude revises and submits again.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "plan": {
+      "type": "string",
+      "description": "The whole plan in Markdown. Omitted when the plan lives in a Claude Doc"
+     }
+    }
+   }
+  },
+  {
+   "tool": "ListConnectors",
+   "fullName": "ListConnectors",
+   "deferred": true,
+   "description": "List the MCP connectors installed for the user's claude.ai org. Reports whether each is connected and whether its tools are in this session.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "keywords": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Optional filter, max 8"
+     }
+    }
+   }
+  },
+  {
+   "tool": "ListMcpResourcesTool",
+   "fullName": "ListMcpResourcesTool",
+   "deferred": true,
+   "description": "List resources exposed by configured MCP servers.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "server": {
+      "type": "string",
+      "description": "Filter to one server"
+     }
+    }
+   }
+  },
+  {
+   "tool": "ListPlugins",
+   "fullName": "ListPlugins",
+   "deferred": true,
+   "description": "List the plugins enabled on the user's claude.ai account.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "keywords": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Optional filter, max 8"
+     }
+    }
+   }
+  },
+  {
+   "tool": "ListSkills",
+   "fullName": "ListSkills",
+   "deferred": true,
+   "description": "List the user's enabled claude.ai skills.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "keywords": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Optional filter, max 8"
+     }
+    }
+   }
+  },
+  {
+   "tool": "McpTaskCheck",
+   "fullName": "McpTaskCheck",
+   "deferred": true,
+   "description": "Ask an MCP server once for the status of a background task. Only when the user asks, never to poll.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "task_id": {
+      "type": "string",
+      "description": "Background task id, same as for TaskStop"
+     }
+    },
+    "required": [
+     "task_id"
+    ]
+   }
+  },
+  {
+   "tool": "McpTaskResumePolling",
+   "fullName": "McpTaskResumePolling",
+   "deferred": true,
+   "description": "Resume tracking a background MCP task after tracking stopped. Only on the user's explicit request.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "task_id": {
+      "type": "string",
+      "description": "Id from the task's notification"
+     }
+    },
+    "required": [
+     "task_id"
+    ]
+   }
+  },
+  {
+   "tool": "McpTaskShowQuestion",
+   "fullName": "McpTaskShowQuestion",
+   "deferred": true,
+   "description": "Show the user a question that a background MCP task is waiting on. The answer goes to the task's server, and Claude sees neither.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "task_id": {
+      "type": "string",
+      "description": "Id from the task's notification"
+     }
+    },
+    "required": [
+     "task_id"
+    ]
+   }
+  },
+  {
+   "tool": "Monitor",
+   "fullName": "Monitor",
+   "deferred": true,
+   "description": "Stream events from a long-running script. Each stdout line becomes a notification, and script exit ends the watch.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string",
+      "description": "Shell command or script"
+     },
+     "description": {
+      "type": "string",
+      "description": "Shown in every notification"
+     },
+     "timeout_ms": {
+      "type": "number",
+      "description": "Default 300000, capped at 600000 in this session"
+     }
+    },
+    "required": [
+     "command",
+     "description",
+     "timeout_ms"
+    ]
+   }
+  },
+  {
+   "tool": "NotebookEdit",
+   "fullName": "NotebookEdit",
+   "deferred": true,
+   "description": "Replace, insert or delete one cell in a Jupyter notebook. The notebook must have been read first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "notebook_path": {
+      "type": "string",
+      "description": "Absolute path"
+     },
+     "new_source": {
+      "type": "string"
+     },
+     "cell_id": {
+      "type": "string",
+      "description": "Required for replace and delete. New cells go after this one"
+     },
+     "cell_type": {
+      "type": "string",
+      "enum": [
+       "code",
+       "markdown"
+      ],
+      "description": "Required for insert"
+     },
+     "edit_mode": {
+      "type": "string",
+      "enum": [
+       "replace",
+       "insert",
+       "delete"
+      ],
+      "description": "Default replace"
+     }
+    },
+    "required": [
+     "notebook_path",
+     "new_source"
+    ]
+   }
+  },
+  {
+   "tool": "PushNotification",
+   "fullName": "PushNotification",
+   "deferred": true,
+   "description": "Send a desktop notification, and a phone push if Remote Control is connected. Skipped when the user is already active.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "message": {
+      "type": "string",
+      "description": "One line, under 200 characters"
+     },
+     "status": {
+      "type": "string",
+      "description": "Constant value: proactive"
+     }
+    },
+    "required": [
+     "message"
+    ]
+   }
+  },
+  {
+   "tool": "ReadMcpResourceDirTool",
+   "fullName": "ReadMcpResourceDirTool",
+   "deferred": true,
+   "description": "List the direct children of a directory resource on an MCP server. Not recursive.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "server": {
+      "type": "string"
+     },
+     "uri": {
+      "type": "string",
+      "description": "Directory resource URI"
+     }
+    },
+    "required": [
+     "server",
+     "uri"
+    ]
+   }
+  },
+  {
+   "tool": "ReadMcpResourceTool",
+   "fullName": "ReadMcpResourceTool",
+   "deferred": true,
+   "description": "Read one resource from an MCP server.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "server": {
+      "type": "string"
+     },
+     "uri": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "server",
+     "uri"
+    ]
+   }
+  },
+  {
+   "tool": "SearchSkills",
+   "fullName": "SearchSkills",
+   "deferred": true,
+   "description": "Search the user's claude.ai skills by keyword.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "keywords": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "1-8 phrases"
+     }
+    },
+    "required": [
+     "keywords"
+    ]
+   }
+  },
+  {
+   "tool": "SendMessage",
+   "fullName": "SendMessage",
+   "deferred": true,
+   "description": "Message another agent in this session. Sending to a finished agent resumes it from its transcript.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "to": {
+      "type": "string",
+      "description": "Agent name or id, or main from a sub-agent"
+     },
+     "message": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string",
+      "description": "5-10 word preview"
+     }
+    },
+    "required": [
+     "to",
+     "message"
+    ]
+   }
+  },
+  {
+   "tool": "TaskGet",
+   "fullName": "TaskGet",
+   "deferred": true,
+   "description": "Get one task in full: description, status, and what it blocks or is blocked by.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "taskId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "taskId"
+    ]
+   }
+  },
+  {
+   "tool": "TaskList",
+   "fullName": "TaskList",
+   "deferred": true,
+   "description": "List every task with its status, owner and blockers.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "tool": "TaskStop",
+   "fullName": "TaskStop",
+   "deferred": true,
+   "description": "Stop a running background task or agent.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "task_id": {
+      "type": "string",
+      "description": "Task id, or an agent's name"
+     },
+     "shell_id": {
+      "type": "string",
+      "description": "Deprecated, use task_id"
+     }
+    }
+   }
+  }
+ ]
+}

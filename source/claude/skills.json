@@ -1,0 +1,195 @@
+{
+ "namespace": "skills",
+ "namespaceDescription": "Instruction packs. The name and description are always in context, and the Skill tool loads the instructions.",
+ "tools": [
+  {
+   "tool": "cowork-plugin-management:cowork-plugin-customizer",
+   "fullName": "cowork-plugin-management:cowork-plugin-customizer",
+   "skill": true,
+   "description": "Customize a plugin for an organization's tools.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "cowork-plugin-management:create-cowork-plugin",
+   "fullName": "cowork-plugin-management:create-cowork-plugin",
+   "skill": true,
+   "description": "Guided creation of a new plugin.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "dataviz",
+   "fullName": "dataviz",
+   "skill": true,
+   "description": "Method and palette for charts and dashboards.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "cowork-plugin",
+   "fullName": "cowork-plugin",
+   "skill": true,
+   "description": "Create or customize a Cowork plugin.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "explain-usage",
+   "fullName": "explain-usage",
+   "skill": true,
+   "description": "Show where a session's tokens went.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "setup-claude",
+   "fullName": "setup-claude",
+   "skill": true,
+   "description": "Guided onboarding.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "plugin-authoring",
+   "fullName": "plugin-authoring",
+   "skill": true,
+   "description": "Build mods that change Claude's own interface.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:android-widget-builder",
+   "fullName": "anthropic-skills:android-widget-builder",
+   "skill": true,
+   "description": "Home Screen widgets for Android.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:iphone-widget-builder",
+   "fullName": "anthropic-skills:iphone-widget-builder",
+   "skill": true,
+   "description": "Home and Lock Screen widgets for iPhone.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:video-making",
+   "fullName": "anthropic-skills:video-making",
+   "skill": true,
+   "description": "Make a new video.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:artifact-emulator",
+   "fullName": "anthropic-skills:artifact-emulator",
+   "skill": true,
+   "description": "See a visual artifact the way the user will.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:docs",
+   "fullName": "anthropic-skills:docs",
+   "skill": true,
+   "description": "Create editable docs.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:google-workspace",
+   "fullName": "anthropic-skills:google-workspace",
+   "skill": true,
+   "description": "Create or change Google Docs, Sheets and Slides.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:computer-use",
+   "fullName": "anthropic-skills:computer-use",
+   "skill": true,
+   "description": "Operate apps on the user's computer.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:deep-research",
+   "fullName": "anthropic-skills:deep-research",
+   "skill": true,
+   "description": "Multi-source research reports with sub-agents.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:import-memory",
+   "fullName": "anthropic-skills:import-memory",
+   "skill": true,
+   "description": "Import memory from another assistant.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:morning",
+   "fullName": "anthropic-skills:morning",
+   "skill": true,
+   "description": "Morning brief.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:skill-creator",
+   "fullName": "anthropic-skills:skill-creator",
+   "skill": true,
+   "description": "Create, edit and evaluate skills.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:xlsx",
+   "fullName": "anthropic-skills:xlsx",
+   "skill": true,
+   "description": "Spreadsheet files.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:pptx",
+   "fullName": "anthropic-skills:pptx",
+   "skill": true,
+   "description": "PowerPoint files.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:pdf",
+   "fullName": "anthropic-skills:pdf",
+   "skill": true,
+   "description": "Create and manipulate PDFs.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:docx",
+   "fullName": "anthropic-skills:docx",
+   "skill": true,
+   "description": "Word files.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:file-reading",
+   "fullName": "anthropic-skills:file-reading",
+   "skill": true,
+   "description": "Pick the right reader for an uploaded file.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:frontend-design",
+   "fullName": "anthropic-skills:frontend-design",
+   "skill": true,
+   "description": "Visual design guidance for UI.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:pdf-reading",
+   "fullName": "anthropic-skills:pdf-reading",
+   "skill": true,
+   "description": "Extract content from PDFs.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:product-self-knowledge",
+   "fullName": "anthropic-skills:product-self-knowledge",
+   "skill": true,
+   "description": "Facts about Anthropic products.",
+   "inputSchema": {}
+  },
+  {
+   "tool": "anthropic-skills:chrome-browser",
+   "fullName": "anthropic-skills:chrome-browser",
+   "skill": true,
+   "description": "Use the user's own Chrome through the extension.",
+   "inputSchema": {}
+  }
+ ]
+}

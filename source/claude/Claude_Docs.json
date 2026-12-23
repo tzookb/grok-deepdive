@@ -1,0 +1,442 @@
+{
+ "namespace": "Claude_Docs",
+ "namespaceDescription": "Live docs that people and Claude edit together.",
+ "tools": [
+  {
+   "tool": "batch",
+   "fullName": "mcp__Claude_Docs__batch",
+   "deferred": false,
+   "description": "Create a doc, or apply several operations to one doc atomically.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "batch": {
+      "type": "array"
+     },
+     "container": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string"
+       },
+       "id": {
+        "type": "string"
+       },
+       "create": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "kind"
+      ]
+     },
+     "opId": {
+      "type": "string"
+     },
+     "verbose": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  {
+   "tool": "guide",
+   "fullName": "mcp__Claude_Docs__guide",
+   "deferred": false,
+   "description": "Read the docs guides by topic.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array"
+     }
+    }
+   }
+  },
+  {
+   "tool": "update",
+   "fullName": "mcp__Claude_Docs__update",
+   "deferred": false,
+   "description": "Edit a tab, rename a doc or tab, or change a stored value.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "ref": {
+      "type": "object",
+      "properties": {
+       "object": {
+        "type": "string",
+        "enum": [
+         "project",
+         "file",
+         "node",
+         "utterance",
+         "enum"
+        ]
+       },
+       "id": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "object",
+       "id"
+      ]
+     },
+     "payload": {
+      "anyOf": [
+       {
+        "type": "object"
+       },
+       {
+        "type": "string"
+       }
+      ]
+     },
+     "container": {
+      "type": "object"
+     },
+     "answering": {
+      "type": "string"
+     },
+     "engine": {
+      "type": "string"
+     },
+     "opId": {
+      "type": "string"
+     },
+     "verbose": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "ref",
+     "payload"
+    ]
+   }
+  },
+  {
+   "tool": "create",
+   "fullName": "mcp__Claude_Docs__create",
+   "deferred": true,
+   "description": "Create one object in a doc: a tab, its contents, a comment or an upload record.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "object": {
+      "type": "string",
+      "enum": [
+       "file",
+       "node",
+       "utterance",
+       "enum",
+       "blob"
+      ]
+     },
+     "payload": {
+      "anyOf": [
+       {
+        "type": "object"
+       },
+       {
+        "type": "string"
+       }
+      ]
+     },
+     "container": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string"
+       },
+       "id": {
+        "type": "string"
+       },
+       "version": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "kind",
+       "id"
+      ]
+     },
+     "artifact": {
+      "type": "string"
+     },
+     "engine": {
+      "type": "string"
+     },
+     "opId": {
+      "type": "string"
+     },
+     "verbose": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "object",
+     "payload"
+    ]
+   }
+  },
+  {
+   "tool": "delete",
+   "fullName": "mcp__Claude_Docs__delete",
+   "deferred": true,
+   "description": "Delete a tab, a comment or a whole doc. Restorable. A doc always keeps at least one tab.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "ref": {
+      "type": "object",
+      "properties": {
+       "object": {
+        "type": "string",
+        "enum": [
+         "project",
+         "file",
+         "node",
+         "utterance"
+        ]
+       },
+       "id": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "object",
+       "id"
+      ]
+     },
+     "container": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string"
+       },
+       "id": {
+        "type": "string"
+       },
+       "version": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "kind",
+       "id"
+      ]
+     },
+     "payload": {
+      "anyOf": [
+       {
+        "type": "object"
+       },
+       {
+        "type": "string"
+       }
+      ]
+     },
+     "engine": {
+      "type": "string"
+     },
+     "opId": {
+      "type": "string"
+     },
+     "verbose": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "ref"
+    ]
+   }
+  },
+  {
+   "tool": "export",
+   "fullName": "mcp__Claude_Docs__export",
+   "deferred": true,
+   "description": "Export a tab inline as base64.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "container": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string"
+       },
+       "id": {
+        "type": "string"
+       },
+       "version": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "kind",
+       "id"
+      ]
+     },
+     "format": {
+      "type": "string",
+      "enum": [
+       "markdown",
+       "text",
+       "html",
+       "docx",
+       "pdf",
+       "notion"
+      ]
+     },
+     "file": {
+      "type": "string",
+      "description": "Tab id. Send this or scope all, never both"
+     },
+     "scope": {
+      "type": "string",
+      "enum": [
+       "all",
+       "tab"
+      ]
+     },
+     "paper": {
+      "type": "string",
+      "enum": [
+       "letter",
+       "a4"
+      ]
+     },
+     "maxBytes": {
+      "type": "integer",
+      "description": "1-11534336. A value of 1 returns only the size"
+     },
+     "pictures": {
+      "type": "string",
+      "enum": [
+       "fit"
+      ],
+      "description": "Only after a refusal offers it"
+     }
+    },
+    "required": [
+     "container",
+     "format"
+    ]
+   }
+  },
+  {
+   "tool": "query",
+   "fullName": "mcp__Claude_Docs__query",
+   "deferred": true,
+   "description": "List the comment history of a tab or doc: threads, replies and resolves.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "object": {
+      "type": "string",
+      "enum": [
+       "utterance"
+      ]
+     },
+     "payload": {
+      "anyOf": [
+       {
+        "type": "object"
+       },
+       {
+        "type": "string"
+       }
+      ]
+     },
+     "container": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string"
+       },
+       "id": {
+        "type": "string"
+       },
+       "version": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "kind",
+       "id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "read",
+   "fullName": "mcp__Claude_Docs__read",
+   "deferred": true,
+   "description": "Read a doc and its tab list, one tab's contents, or a comment.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "ref": {
+      "type": "object",
+      "properties": {
+       "object": {
+        "type": "string",
+        "enum": [
+         "project",
+         "file",
+         "node",
+         "utterance",
+         "enum",
+         "blob"
+        ]
+       },
+       "id": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "object",
+       "id"
+      ]
+     },
+     "container": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string"
+       },
+       "id": {
+        "type": "string"
+       },
+       "version": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "kind",
+       "id"
+      ]
+     },
+     "payload": {
+      "anyOf": [
+       {
+        "type": "object"
+       },
+       {
+        "type": "string"
+       }
+      ]
+     },
+     "engine": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "ref"
+    ]
+   }
+  }
+ ]
+}

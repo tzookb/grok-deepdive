@@ -1,0 +1,156 @@
+{
+ "namespace": "memory",
+ "namespaceDescription": "Persistent memory files.",
+ "tools": [
+  {
+   "tool": "memory_list",
+   "fullName": "mcp__memory__memory_list",
+   "deferred": false,
+   "description": "List memory files.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path_prefix": {
+      "type": "string"
+     },
+     "include_preview": {
+      "type": "boolean"
+     },
+     "cursor": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "tool": "memory_read",
+   "fullName": "mcp__memory__memory_read",
+   "deferred": false,
+   "description": "Read one or more memory files.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      ],
+      "description": "Up to 20 paths"
+     }
+    },
+    "required": [
+     "path"
+    ]
+   }
+  },
+  {
+   "tool": "memory_write",
+   "fullName": "mcp__memory__memory_write",
+   "deferred": false,
+   "description": "Create or overwrite a memory file.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "content": {
+      "type": "string"
+     },
+     "if_version": {
+      "type": "string",
+      "description": "Version token, or new"
+     }
+    },
+    "required": [
+     "path",
+     "content",
+     "if_version"
+    ]
+   }
+  },
+  {
+   "tool": "memory_append",
+   "fullName": "mcp__memory__memory_append",
+   "deferred": false,
+   "description": "Add text to the end of a file.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "content": {
+      "type": "string"
+     },
+     "if_version": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "path",
+     "content",
+     "if_version"
+    ]
+   }
+  },
+  {
+   "tool": "memory_str_replace",
+   "fullName": "mcp__memory__memory_str_replace",
+   "deferred": false,
+   "description": "Replace one exact match in a file.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "old_str": {
+      "type": "string"
+     },
+     "new_str": {
+      "type": "string"
+     },
+     "if_version": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "path",
+     "old_str",
+     "new_str",
+     "if_version"
+    ]
+   }
+  },
+  {
+   "tool": "memory_delete",
+   "fullName": "mcp__memory__memory_delete",
+   "deferred": true,
+   "description": "Delete a whole memory file. Only when the user asks to forget it.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "if_version": {
+      "type": "string",
+      "description": "Version token from the latest read"
+     }
+    },
+    "required": [
+     "path",
+     "if_version"
+    ]
+   }
+  }
+ ]
+}

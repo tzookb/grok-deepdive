@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build markdown docs + data/tools.json + index.html from ../cursor, ../mcp, ../direct."""
+"""Build markdown docs, data/*.json and index.html from source/ (Grok Bot: cursor, mcp, direct. Claude: claude)."""
 import json, re, glob, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "source")
@@ -70,6 +70,35 @@ for g, ns, nd, tools in groups:
 json.dump(dict(namespaces=[dict(group=g, namespace=ns, description=nd, count=len(t)) for g, ns, nd, t in groups], tools=flat),
           open(f"{ROOT}/data/tools.json", "w"), indent=1, ensure_ascii=False)
 
+# Claude: one file per namespace, plus skills
+def item_enums(schema, args):
+    """flatten() drops enums that sit on array items, so put them back."""
+    for a in args:
+        s = schema
+        for part in a["name"].split("."):
+            s = s["properties"][part.removesuffix("[]")]
+            if part.endswith("[]"): s = s["items"]
+        if s.get("type") == "array" and not a["enum"]: a["enum"] = s.get("items", {}).get("enum")
+    return args
+
+ORDER = ["core", "claude_ai", "Claude_Docs", "claude-artifacts", "claude-code-remote", "claude-in-chrome",
+         "memory", "remote-browser", "visualize", "widgets", "skills"]
+claude = []
+for f in sorted(glob.glob(f"{SRC}/claude/*.json"), key=lambda f: (ORDER + [os.path.basename(f)[:-5]]).index(os.path.basename(f)[:-5])):
+    d = json.load(open(f))
+    tools = []
+    for t in d["tools"]:
+        x = dict(name=t["tool"], fullName=t["fullName"], description=t["description"],
+                 args=item_enums(t["inputSchema"], flatten(t["inputSchema"])))
+        if t.get("skill"): x["load"] = f'Skill({{ skill: "{t["fullName"]}" }})'
+        elif t["deferred"]: x["load"] = f'ToolSearch({{ query: "select:{t["fullName"]}" }})'
+        tools.append(x)
+    g = "skill" if d["namespace"] == "skills" else "builtin" if d["namespace"] == "core" else "mcp"
+    claude.append((g, d["namespace"], d["namespaceDescription"], tools))
+cflat = [dict(group=g, namespace=ns, **t) for g, ns, nd, tools in claude for t in tools]
+json.dump(dict(namespaces=[dict(group=g, namespace=ns, description=nd, count=len(t)) for g, ns, nd, t in claude], tools=cflat),
+          open(f"{ROOT}/data/claude.json", "w"), indent=1, ensure_ascii=False)
+
 def esc(s): return s.replace("|", "\\|").replace("\n", " ").strip()
 def oneline(s, n=160):
     s = re.sub(r"\s+", " ", s).strip()
@@ -79,13 +108,14 @@ def oneline(s, n=160):
 
 os.makedirs(f"{ROOT}/docs", exist_ok=True)
 for f in glob.glob(f"{ROOT}/docs/*.md"): os.remove(f)
-for g, ns, nd, tools in groups:
+for g, ns, nd, tools in groups + [("claude", ns, nd, t) for _, ns, nd, t in claude]:
     L = [f"# `{ns}` ({g})", ""]
     if nd: L += [nd, ""]
     L += [f"**{len(tools)} tools**", "", "| Tool | Summary |", "|---|---|"]
     L += [f"| [`{t['name']}`](#{re.sub(r'[^a-z0-9_-]', '', t['name'].lower())}) | {esc(oneline(t['description']))} |" for t in tools]
     for t in tools:
         L += ["", f"## {t['name']}", "", t["description"] or "_No description._", ""]
+        if t.get("load"): L += [f"Load first: `{t['load']}`", ""]
         if t["args"]:
             L += ["| Arg | Type | Req | Description |", "|---|---|:-:|---|"]
             for a in t["args"]:
@@ -93,25 +123,36 @@ for g, ns, nd, tools in groups:
                 if a["enum"]: d += " Values: " + ", ".join(f"`{e}`" for e in a["enum"]) + "."
                 if a["constraints"]: d += f" _({esc(a['constraints'])})_"
                 L.append(f"| `{a['name']}` | {esc(a['type'])} | {'✅' if a['required'] else ''} | {d} |")
-        else:
+        elif ns != "skills":
             L.append("_No arguments._")
     open(f"{ROOT}/docs/{g}-{ns}.md", "w").write("\n".join(L) + "\n")
 
 R = ["# grok-deepdive", "",
-     "Reference of every tool the agent can see: names, arguments, and descriptions.", "",
+     "Reference of every tool the agent can see: names, arguments, and descriptions. Covers Grok Bot and Claude.", "",
      "👉 **Browse & search:** open [`index.html`](index.html) (self-contained, works offline; also deployable on GitHub Pages).", "",
-     f"**{len(flat)} tools across {len(groups)} namespaces.**", ""]
+     f"**Grok Bot: {len(flat)} tools across {len(groups)} namespaces.**", "",
+     f"**Claude: {sum(t['group'] != 'skill' for t in cflat)} tools and {sum(t['group'] == 'skill' for t in cflat)} skills across {len(claude)} namespaces.**", "",
+     "# Grok Bot", ""]
 for g, label in (("direct", "Core (direct) tools"), ("cursor", "Cursor namespaces"), ("mcp", "MCP servers")):
     R += [f"## {label}", "", "| Namespace | Tools | Doc |", "|---|--:|---|"]
     for gg, ns, nd, tools in groups:
         if gg == g: R.append(f"| `{ns}` | {len(tools)} | [docs/{g}-{ns}.md](docs/{g}-{ns}.md) |")
     R.append("")
+R += ["# Claude", "", "Names, arguments and types come from the live schemas. Descriptions are condensed. "
+      "Deferred tools appear to Claude by name only until `ToolSearch` loads their schema. Third-party connectors are left out.", "",
+      "| Namespace | Tools | Deferred | Doc |", "|---|--:|--:|---|"]
+for g, ns, nd, tools in claude:
+    n = "" if g == "skill" else sum("load" in t for t in tools)
+    R.append(f"| `{ns}` | {len(tools)} | {n} | [docs/claude-{ns}.md](docs/claude-{ns}.md) |")
+R.append("")
 R += ["## Layout", "", "```", "index.html      searchable viewer (data embedded)", "docs/           one markdown file per namespace",
-      "data/tools.json normalized flat data", "source/         raw schema dumps", "scripts/build.py regenerates docs, data and index.html", "```", "",
+      "data/tools.json normalized flat data (Grok Bot)", "data/claude.json normalized flat data (Claude)", "source/         raw schema dumps", "scripts/build.py regenerates docs, data and index.html", "```", "",
       "Rebuild: `python3 scripts/build.py`", ""]
 open(f"{ROOT}/README.md", "w").write("\n".join(R))
 
 html = open(f"{ROOT}/scripts/template.html").read()
-data = open(f"{ROOT}/data/tools.json").read().replace("</", "<\\/")
+data = json.dumps(dict(claude=json.load(open(f"{ROOT}/data/claude.json")), grok=json.load(open(f"{ROOT}/data/tools.json"))),
+                  indent=1, ensure_ascii=False).replace("</", "<\\/")
 open(f"{ROOT}/index.html", "w").write(html.replace("/*DATA*/null", data))
-print(len(flat), "tools,", len(groups), "namespaces")
+print("grok:", len(flat), "tools,", len(groups), "namespaces")
+print("claude:", len(cflat), "entries,", len(claude), "namespaces")
