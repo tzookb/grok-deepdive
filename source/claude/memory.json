@@ -134,22 +134,27 @@
    "tool": "memory_delete",
    "fullName": "mcp__memory__memory_delete",
    "deferred": true,
-   "description": "Delete a whole memory file. Only when the user asks to forget it.",
+   "description": "Delete a memory document. You must pass if_version from a prior memory_read of the same path — this proves you've seen what you're deleting and catches concurrent changes. Use ONLY when the user explicitly asks to delete or forget an entire file or subject; for removing a single line, use memory_write with that line removed instead. Never delete proactively to clean up, deduplicate, or because a file looks stale.",
    "inputSchema": {
-    "type": "object",
+    "additionalProperties": false,
     "properties": {
-     "path": {
+     "if_version": {
+      "description": "Concurrency token from the most recent memory_read of this path (shown as ``[version: <token>]`` in the read result). Required: deletes are irrecoverable, so you must read the file first and pass its current version to prove you've seen what you're removing. Never invent a value — use only a token returned by a prior tool call.",
+      "title": "If Version",
       "type": "string"
      },
-     "if_version": {
-      "type": "string",
-      "description": "Version token from the latest read"
+     "path": {
+      "description": "Path of the memory document to delete (e.g. /topics/old-hobby.md).",
+      "title": "Path",
+      "type": "string"
      }
     },
     "required": [
-     "path",
-     "if_version"
-    ]
+     "if_version",
+     "path"
+    ],
+    "title": "MemoryDeleteParams",
+    "type": "object"
    }
   }
  ]

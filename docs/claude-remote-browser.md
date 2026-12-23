@@ -27,7 +27,7 @@ A cloud Chrome that runs on Anthropic's servers.
 | [`browser_take_screenshot`](#browser_take_screenshot) | Screenshot the page, an element or a region. |
 | [`browser_type`](#browser_type) | Type into an element. |
 | [`browser_wait_for`](#browser_wait_for) | Wait for text or time. |
-| [`browser_drag_to_offset`](#browser_drag_to_offset) | Drag an element by a pixel distance, for sliders and knobs. |
+| [`browser_drag_to_offset`](#browser_drag_to_offset) | Press on an element, move the pointer by dx and dy CSS pixels from its centre (right and down positive) in small steps, and release: for puzzle sliders and kno… |
 
 ## browser_batch
 
@@ -242,13 +242,13 @@ Wait for text or time.
 
 ## browser_drag_to_offset
 
-Drag an element by a pixel distance, for sliders and knobs.
+Press on an element, move the pointer by dx and dy CSS pixels from its centre (right and down positive) in small steps, and release: for puzzle sliders and knobs that must be dragged a distance rather than dropped onto another element. Widgets that verify on release, such as slider puzzles, judge where the pointer is let go, so on those every call is an attempt: measure the distance first, never a trial drag. The element is scrolled into view first and the release point is kept inside the viewport; nothing else of a click applies.
 
 Load first: `ToolSearch({ query: "select:mcp__remote-browser__browser_drag_to_offset" })`
 
 | Arg | Type | Req | Description |
 |---|---|:-:|---|
-| `target` | string | ✅ | Snapshot ref plus a description |
-| `dx` | number | ✅ | Max 2000 either way |
-| `dy` | number | ✅ | Max 2000 either way |
-| `action_summary` | string |  |  |
+| `action_summary` | string |  | A few words saying what this action does and to what, for example 'Sends the drafted reply to pat@example.com' or 'Opens the Filters menu'. Set it on every call. State the effect only, and accurately: no reasons, nothing about what you were asked or allowed to do, no passwords or other secrets. One line of plain text, at most 200 characters, with no name=value pair. |
+| `dx` | number | ✅ | CSS pixels to move the pointer right before releasing (negative: left; at most 2000 either way) |
+| `dy` | number | ✅ | CSS pixels to move the pointer down before releasing (negative: up; at most 2000 either way) |
+| `target` | string | ✅ | Exact element ref from the page snapshot, a space, then a human-readable description of it, used to obtain permission: "e8 Slider knob" |

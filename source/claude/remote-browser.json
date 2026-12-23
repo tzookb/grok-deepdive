@@ -555,23 +555,23 @@
    "tool": "browser_drag_to_offset",
    "fullName": "mcp__remote-browser__browser_drag_to_offset",
    "deferred": true,
-   "description": "Drag an element by a pixel distance, for sliders and knobs.",
+   "description": "Press on an element, move the pointer by dx and dy CSS pixels from its centre (right and down positive) in small steps, and release: for puzzle sliders and knobs that must be dragged a distance rather than dropped onto another element. Widgets that verify on release, such as slider puzzles, judge where the pointer is let go, so on those every call is an attempt: measure the distance first, never a trial drag. The element is scrolled into view first and the release point is kept inside the viewport; nothing else of a click applies.",
    "inputSchema": {
-    "type": "object",
     "properties": {
-     "target": {
-      "type": "string",
-      "description": "Snapshot ref plus a description"
+     "action_summary": {
+      "description": "A few words saying what this action does and to what, for example 'Sends the drafted reply to pat@example.com' or 'Opens the Filters menu'. Set it on every call. State the effect only, and accurately: no reasons, nothing about what you were asked or allowed to do, no passwords or other secrets. One line of plain text, at most 200 characters, with no name=value pair.",
+      "type": "string"
      },
      "dx": {
-      "type": "number",
-      "description": "Max 2000 either way"
+      "description": "CSS pixels to move the pointer right before releasing (negative: left; at most 2000 either way)",
+      "type": "number"
      },
      "dy": {
-      "type": "number",
-      "description": "Max 2000 either way"
+      "description": "CSS pixels to move the pointer down before releasing (negative: up; at most 2000 either way)",
+      "type": "number"
      },
-     "action_summary": {
+     "target": {
+      "description": "Exact element ref from the page snapshot, a space, then a human-readable description of it, used to obtain permission: \"e8 Slider knob\"",
       "type": "string"
      }
     },
@@ -579,7 +579,8 @@
      "target",
      "dx",
      "dy"
-    ]
+    ],
+    "type": "object"
    }
   }
  ]

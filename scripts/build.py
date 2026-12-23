@@ -138,8 +138,8 @@ for g, label in (("direct", "Core (direct) tools"), ("cursor", "Cursor namespace
     for gg, ns, nd, tools in groups:
         if gg == g: R.append(f"| `{ns}` | {len(tools)} | [docs/{g}-{ns}.md](docs/{g}-{ns}.md) |")
     R.append("")
-R += ["# Claude", "", "Names, arguments and types come from the live schemas. Descriptions are condensed. "
-      "Deferred tools appear to Claude by name only until `ToolSearch` loads their schema. Third-party connectors are left out.", "",
+R += ["# Claude", "", "Deferred tools appear to Claude by name only until `ToolSearch` loads their schema. Their full descriptions and schemas, as `ToolSearch` returned them, are in `source/claude`. "
+      "Tools that are always in context have the same argument names and types, with condensed descriptions. Third-party connectors are left out.", "",
       "| Namespace | Tools | Deferred | Doc |", "|---|--:|--:|---|"]
 for g, ns, nd, tools in claude:
     n = "" if g == "skill" else sum("load" in t for t in tools)

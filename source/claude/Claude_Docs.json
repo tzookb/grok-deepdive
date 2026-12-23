@@ -119,19 +119,45 @@
    "tool": "create",
    "fullName": "mcp__Claude_Docs__create",
    "deferred": true,
-   "description": "Create one object in a doc: a tab, its contents, a comment or an upload record.",
+   "description": "Create one object in a doc: a tab, its contents, a comment, an upload record. A comment you start: ~25 words, even where earlier ones ran longer (more only if asked for detail), each source linked on the words that name it.",
    "inputSchema": {
-    "type": "object",
     "properties": {
+     "artifact": {
+      "type": "string"
+     },
+     "container": {
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "kind": {
+        "type": "string"
+       },
+       "version": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "kind",
+       "id"
+      ],
+      "type": "object"
+     },
+     "engine": {
+      "type": "string"
+     },
      "object": {
-      "type": "string",
       "enum": [
        "file",
        "node",
        "utterance",
        "enum",
        "blob"
-      ]
+      ],
+      "type": "string"
+     },
+     "opId": {
+      "type": "string"
      },
      "payload": {
       "anyOf": [
@@ -142,33 +168,6 @@
         "type": "string"
        }
       ]
-     },
-     "container": {
-      "type": "object",
-      "properties": {
-       "kind": {
-        "type": "string"
-       },
-       "id": {
-        "type": "string"
-       },
-       "version": {
-        "type": "string"
-       }
-      },
-      "required": [
-       "kind",
-       "id"
-      ]
-     },
-     "artifact": {
-      "type": "string"
-     },
-     "engine": {
-      "type": "string"
-     },
-     "opId": {
-      "type": "string"
      },
      "verbose": {
       "type": "boolean"
@@ -177,45 +176,23 @@
     "required": [
      "object",
      "payload"
-    ]
+    ],
+    "type": "object"
    }
   },
   {
    "tool": "delete",
    "fullName": "mcp__Claude_Docs__delete",
    "deferred": true,
-   "description": "Delete a tab, a comment or a whole doc. Restorable. A doc always keeps at least one tab.",
+   "description": "Delete a tab, a comment, or a whole doc (restorable, unlike the app's Delete). A doc keeps at least one tab (deleting its last refuses `last_tab`): to start over, rewrite that tab's contents with `update`, never delete and recreate the tab. Delete a whole doc only when the user has asked to delete that doc.",
    "inputSchema": {
-    "type": "object",
     "properties": {
-     "ref": {
-      "type": "object",
-      "properties": {
-       "object": {
-        "type": "string",
-        "enum": [
-         "project",
-         "file",
-         "node",
-         "utterance"
-        ]
-       },
-       "id": {
-        "type": "string"
-       }
-      },
-      "required": [
-       "object",
-       "id"
-      ]
-     },
      "container": {
-      "type": "object",
       "properties": {
-       "kind": {
+       "id": {
         "type": "string"
        },
-       "id": {
+       "kind": {
         "type": "string"
        },
        "version": {
@@ -225,17 +202,8 @@
       "required": [
        "kind",
        "id"
-      ]
-     },
-     "payload": {
-      "anyOf": [
-       {
-        "type": "object"
-       },
-       {
-        "type": "string"
-       }
-      ]
+      ],
+      "type": "object"
      },
      "engine": {
       "type": "string"
@@ -243,30 +211,60 @@
      "opId": {
       "type": "string"
      },
+     "payload": {
+      "anyOf": [
+       {
+        "type": "object"
+       },
+       {
+        "type": "string"
+       }
+      ]
+     },
+     "ref": {
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "object": {
+        "enum": [
+         "project",
+         "file",
+         "node",
+         "utterance"
+        ],
+        "type": "string"
+       }
+      },
+      "required": [
+       "object",
+       "id"
+      ],
+      "type": "object"
+     },
      "verbose": {
       "type": "boolean"
      }
     },
     "required": [
      "ref"
-    ]
+    ],
+    "type": "object"
    }
   },
   {
    "tool": "export",
    "fullName": "mcp__Claude_Docs__export",
    "deferred": true,
-   "description": "Export a tab inline as base64.",
+   "description": "Export one tab inline as base64: pdf, docx, html, text, markdown or notion (Notion-flavored markdown, what notion-create-pages takes). To just keep the file in the doc's files, create a blob {from: {object: \"file\", id}, format} instead (no large result). Not for a Sheet (engine workbook): see guide topic.sheets.",
    "inputSchema": {
-    "type": "object",
     "properties": {
      "container": {
-      "type": "object",
       "properties": {
-       "kind": {
+       "id": {
         "type": "string"
        },
-       "id": {
+       "kind": {
         "type": "string"
        },
        "version": {
@@ -276,10 +274,14 @@
       "required": [
        "kind",
        "id"
-      ]
+      ],
+      "type": "object"
+     },
+     "file": {
+      "description": "A tab's id: files[].id when you read the doc, so read it first if you have none. Send file or scope \"all\", never both or neither. This tool cannot export slides, web pages or local files.",
+      "type": "string"
      },
      "format": {
-      "type": "string",
       "enum": [
        "markdown",
        "text",
@@ -287,57 +289,117 @@
        "docx",
        "pdf",
        "notion"
-      ]
+      ],
+      "type": "string"
      },
-     "file": {
-      "type": "string",
-      "description": "Tab id. Send this or scope all, never both"
-     },
-     "scope": {
-      "type": "string",
-      "enum": [
-       "all",
-       "tab"
-      ]
+     "maxBytes": {
+      "description": "For pdf or docx, send only a limit the user gave: a larger file loses pictures, is split or isn't sent. 1 = no file, just its size and a pdf's page count. Markdown, text, html are cut to a small limit.",
+      "maximum": 11534336,
+      "minimum": 1,
+      "type": "integer"
      },
      "paper": {
-      "type": "string",
       "enum": [
        "letter",
        "a4"
-      ]
-     },
-     "maxBytes": {
-      "type": "integer",
-      "description": "1-11534336. A value of 1 returns only the size"
+      ],
+      "type": "string"
      },
      "pictures": {
-      "type": "string",
+      "description": "\"fit\": send it only when a refusal offers it or a docx's notes say `(file too large to deliver)`, and only where you have a shell or file tools (your client then saves the large result as a file). The file may keep the pictures that fit. `data.notes` counts those left out: tell the user how many. Those counts come first, in the result's first 2,000 characters.",
       "enum": [
        "fit"
       ],
-      "description": "Only after a refusal offers it"
+      "type": "string"
+     },
+     "scope": {
+      "description": "Never send before reading the doc. If it has several tabs, none private or a draft, and the user asked for the doc, send \"all\" in place of file to join them.",
+      "enum": [
+       "all",
+       "tab"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "container",
      "format"
-    ]
+    ],
+    "type": "object"
    }
   },
   {
    "tool": "query",
    "fullName": "mcp__Claude_Docs__query",
    "deferred": true,
-   "description": "List the comment history of a tab or doc: threads, replies and resolves.",
+   "description": "List a tab's or a doc's comment history (threads, replies, resolves).",
    "inputSchema": {
-    "type": "object",
     "properties": {
+     "container": {
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "kind": {
+        "type": "string"
+       },
+       "version": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "kind",
+       "id"
+      ],
+      "type": "object"
+     },
      "object": {
-      "type": "string",
       "enum": [
        "utterance"
+      ],
+      "type": "string"
+     },
+     "payload": {
+      "anyOf": [
+       {
+        "type": "object"
+       },
+       {
+        "type": "string"
+       }
       ]
+     }
+    },
+    "type": "object"
+   }
+  },
+  {
+   "tool": "read",
+   "fullName": "mcp__Claude_Docs__read",
+   "deferred": true,
+   "description": "Read a doc (lists its tabs), a tab's contents, or a comment. A claude.ai/[code/]artifact/[<title>-]<id> link → `ref {\"object\":\"project\",\"id\":\"<id>\"}` first; reads inside it take `container {\"kind\":\"project\",\"id\":\"<id>\"}`.",
+   "inputSchema": {
+    "properties": {
+     "container": {
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "kind": {
+        "type": "string"
+       },
+       "version": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "kind",
+       "id"
+      ],
+      "type": "object"
+     },
+     "engine": {
+      "type": "string"
      },
      "payload": {
       "anyOf": [
@@ -349,40 +411,12 @@
        }
       ]
      },
-     "container": {
-      "type": "object",
+     "ref": {
       "properties": {
-       "kind": {
-        "type": "string"
-       },
        "id": {
         "type": "string"
        },
-       "version": {
-        "type": "string"
-       }
-      },
-      "required": [
-       "kind",
-       "id"
-      ]
-     }
-    }
-   }
-  },
-  {
-   "tool": "read",
-   "fullName": "mcp__Claude_Docs__read",
-   "deferred": true,
-   "description": "Read a doc and its tab list, one tab's contents, or a comment.",
-   "inputSchema": {
-    "type": "object",
-    "properties": {
-     "ref": {
-      "type": "object",
-      "properties": {
        "object": {
-        "type": "string",
         "enum": [
          "project",
          "file",
@@ -390,52 +424,21 @@
          "utterance",
          "enum",
          "blob"
-        ]
-       },
-       "id": {
+        ],
         "type": "string"
        }
       },
       "required": [
        "object",
        "id"
-      ]
-     },
-     "container": {
-      "type": "object",
-      "properties": {
-       "kind": {
-        "type": "string"
-       },
-       "id": {
-        "type": "string"
-       },
-       "version": {
-        "type": "string"
-       }
-      },
-      "required": [
-       "kind",
-       "id"
-      ]
-     },
-     "payload": {
-      "anyOf": [
-       {
-        "type": "object"
-       },
-       {
-        "type": "string"
-       }
-      ]
-     },
-     "engine": {
-      "type": "string"
+      ],
+      "type": "object"
      }
     },
     "required": [
      "ref"
-    ]
+    ],
+    "type": "object"
    }
   }
  ]
